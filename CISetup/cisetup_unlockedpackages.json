@@ -1,0 +1,1683 @@
+{
+  "settings": {
+    "CI_Edition": "Free",
+    "CI_BaseUrl": "gitlab.com",
+    "CI_Registry": "registry.gitlab.com",
+    "CI_GroupName": "Testing Salesforce CI-CD UnP",
+    "CI_GroupKey": "testingsalesforcecicdunp",
+    "CI_UserName": "uwe.voellger",
+    "CI_UserEmail": "uwe.voellger@accenture.com",
+    "CITools_Version": "4.2",
+    "CITools_Approvers": "uwe.voellger",
+    "CITools_RepositoryName": "gitlabtools",
+    "CITools_RepositoryDefaultBranch": "release/4.2",
+    "CITools_PipelineTriggerTokenDescription": "WebhookDispatcher",
+    "ASFDXTools_Version": "4.2",
+    "ASFDXTools_RepositoryName": "asfdxtools",
+    "ASFDXTools_RepositoryDefaultBranch": "release/4.2",
+    "ASFDXVSCExt_Version": "4.2",
+    "ASFDXVSCExt_RepositoryName": "asfdxvscext",
+    "ASFDXVSCExt_RepositoryDefaultBranch": "release/4.2",
+    "DockerRegistry_Name": "dockercontainer",
+    "Orgs_Dev": "DemoDXDev",
+    "Orgs_MasInt": "DemoDXInt",
+    "Orgs_UAT": "DemoDXUAT",
+    "Orgs_Prod": "DemoDXProd",
+    "Orgs_HF": "DemoDXHF",
+    "Orgs_DevHub": "DevHub",
+    "OrgUserName_Dev": "uwe.voellger.emptyorg@accenture.com.dxdev",
+    "OrgUserName_MasInt": "uwe.voellger.emptyorg@accenture.com.dxunpint",
+    "OrgUserName_UAT": "uwe.voellger.emptyorg@accenture.com.dxunpuat",
+    "OrgUserName_Prod": "uwe.voellger.emptyorg@accenture.com.dxunpprod",
+    "OrgUserName_HF": "uwe.voellger.emptyorg@accenture.com.dxunphf",
+    "OrgUserName_DevHub": "uwe.voellger.emptyorg@accenture.com",
+    "PMD_VERSION": "7.7",
+    "SF_Project_Key": "CITest",
+    "SF_Project_DevelopBranch": "develop",
+    "SF_Project_ReleaseConfigBranch": "release",
+    "SF_Project_ReleaseBranch": "release/all",
+    "SF_Project_MainBranch": "main",
+    "SF_Project_HotfixConfigBranch": "hotfix",
+    "SF_Project_HotfixBranch": "hotfix/all",
+    "SF_Project_PipelineTriggerTokenDescription": "finish_pr_action_token"
+  },
+  "git": {
+    "url_protocol": "https",
+    "url_base": "@{CI_BaseUrl}",
+    "cred_name": "@{CI_UserName}",
+    "cred_mail": "@{CI_UserEmail}"
+  },
+  "ci": {
+    "url_protocol": "https",
+    "ui_url_base": "@{CI_BaseUrl}",
+    "api_url_base": "@{CI_BaseUrl}/api/v4",
+    "cred_name": "@{CI_UserName}"
+  },
+  "projects": {
+    "@{ASFDXTools_RepositoryName.toLowerCase}": {
+      "type": "asfdxtools",
+      "description": "ASFDXTools sources",
+      "initBranch": "@{ASFDXTools_RepositoryDefaultBranch}",
+      "extractArchives": "asfdxtools-@{ASFDXTools_Version}.0-source.zip",
+      "gitStrategy": "clone"
+    },
+    "@{ASFDXVSCExt_RepositoryName.toLowerCase}": {
+      "type": "asfdxvsc",
+      "description": "ASFDX Visual Studio Code sources",
+      "initBranch": "@{ASFDXVSCExt_RepositoryDefaultBranch}",
+      "extractArchives": "asfdxvscext-@{ASFDXVSCExt_Version}.0-source.zip",
+      "gitStrategy": "clone"
+    },
+    "asfdxbinaries": {
+      "type": "asfdxbinaries",
+      "description": "ASFDX binaries",
+      "initBranch": "main",
+      "copyFiles": "asfdxtools-@{ASFDXTools_Version}.0.zip, asfdxvscext-@{ASFDXVSCExt_Version}.0.vsix",
+      "gitStrategy": "clone"
+    },
+    "dockercontainer": {
+      "type": "docker",
+      "description": "Docker container sources",
+      "initBranch": "main",
+      "extractTemplateArchives": "dockerfiles-@{ASFDXTools_Version}.0.zip",
+      "gitStrategy": "clone",
+      "pipelineVariablesMinimumOverrideRole": "maintainer"
+    },
+    "pmdrules": {
+      "type": "pmd",
+      "description": "PMD rules used by Code Analyzer",
+      "initBranch": "release/@{PMD_VERSION}.0",
+      "extractArchives": "pmdrules-@{PMD_VERSION}.0-source.zip",
+      "gitStrategy": "clone"
+    },
+    "@{CITools_RepositoryName.toLowerCase}": {
+      "type": "citools",
+      "description": "ASF CI Tools that connect CI/CD solution with ASFDXTools",
+      "forkFrom": "ASFDevOpsDemoDXGitLab/gitlabtools",
+      "forkFromBranch": "@{CITools_RepositoryDefaultBranch}",
+      "initBranch": "@{CITools_RepositoryDefaultBranch}",
+      "defaultBranch": "@{CITools_RepositoryDefaultBranch}",
+      "extractArchives": "citools-@{CITools_Version}.0-source.zip",
+      "extractTemplateArchives": "citools-unlockedpackages-@{CITools_Version}.0.zip",
+      "gitStrategy": "clone"
+    },
+    "core": {
+      "type": "sfproject-unlockedpackage-orgindependent",
+      "sfProjectName": "Core",
+      "initBranch": "@{SF_Project_MainBranch}",
+      "defaultBranch": "@{SF_Project_DevelopBranch}",
+      "extractTemplateArchives": "sfproject-unlockedpackages-orgindependent.zip",
+      "mergeCommitTemplate": "Merge branch from '%{source_branch}' via MR %{local_reference} into '%{target_branch}': \\n%{all_commits}",
+      "squashCommitTemplate": "Squash commit from '%{source_branch}' merged via MR %{local_reference} into '%{target_branch}': \\n%{all_commits}",
+      "squashOption": "default_on",
+      "onlyAllowMergeIfPipelineSucceeds": true,
+      "removeSourceBranchAfterMerge": true,
+      "pipelineVariablesMinimumOverrideRole": "developer",
+      "gitStrategy": "clone"
+    },
+    "accman": {
+      "type": "sfproject-unlockedpackage-orgdependent",
+      "sfProjectName": "AccMan",
+      "initBranch": "@{SF_Project_MainBranch}",
+      "defaultBranch": "@{SF_Project_DevelopBranch}",
+      "extractTemplateArchives": "sfproject-unlockedpackages-orgdependent.zip",
+      "mergeCommitTemplate": "Merge branch from '%{source_branch}' via MR %{local_reference} into '%{target_branch}': \\n%{all_commits}",
+      "squashCommitTemplate": "Squash commit from '%{source_branch}' merged via MR %{local_reference} into '%{target_branch}': \\n%{all_commits}",
+      "squashOption": "default_on",
+      "onlyAllowMergeIfPipelineSucceeds": true,
+      "removeSourceBranchAfterMerge": true,
+      "pipelineVariablesMinimumOverrideRole": "developer",
+      "gitStrategy": "clone"
+    },
+    "@{SF_Project_Key.toLowerCase}": {
+      "type": "sfproject-happysoup",
+      "description": "@{SF_Project_Key} sources",
+      "sfProjectName": "@{SF_Project_Key}",
+      "initBranch": "@{SF_Project_MainBranch}",
+      "defaultBranch": "@{SF_Project_DevelopBranch}",
+      "extractTemplateArchives": "sfproject-happysoup.zip",
+      "mergeCommitTemplate": "Merge branch from '%{source_branch}' via MR %{local_reference} into '%{target_branch}': \\n%{all_commits}",
+      "squashCommitTemplate": "Squash commit from '%{source_branch}' merged via MR %{local_reference} into '%{target_branch}': \\n%{all_commits}",
+      "squashOption": "default_on",
+      "onlyAllowMergeIfPipelineSucceeds": true,
+      "removeSourceBranchAfterMerge": true,
+      "pipelineVariablesMinimumOverrideRole": "developer",
+      "gitStrategy": "clone"
+    },
+    "@{SF_Project_Key.toLowerCase}release": {
+      "type": "sfprojectrelease",
+      "description": "@{SF_Project_Key} release descriptors",
+      "initBranch": "main",
+      "extractTemplateArchives": "sfprojectrelease.zip",
+      "gitStrategy": "clone"
+    },
+    "@{SF_Project_Key.toLowerCase}backup": {
+      "type": "sfprojectbackup",
+      "description": "@{SF_Project_Key} backups",
+      "initBranch": "main",
+      "extractTemplateArchives": "sfprojectbackup.zip",
+      "gitStrategy": "clone"
+    },
+    "@{SF_Project_Key.toLowerCase}artifacts": {
+      "type": "sfprojectartifacts",
+      "description": "@{SF_Project_Key} artifacts",
+      "initBranch": "main",
+      "extractTemplateArchives": "sfprojectartifacts.zip",
+      "gitStrategy": "clone"
+    }
+  },
+  "projectaccesstokens": {
+    "@{SF_Project_Key.toLowerCase}": {
+      "CI_AUTO_APPROVER": {
+        "description": "BOT user to auto-approve PRs with less-critical changes.",
+        "role": "Maintainer",
+        "expiresAt": "",
+        "scopes": ["api"]
+      }
+    }
+  },
+  "branches": {
+    "core": {
+      "@{SF_Project_DevelopBranch}": {
+        "baseBranch": "@{SF_Project_MainBranch}",
+        "default": true
+      },
+      "@{SF_Project_ReleaseBranch}": {
+        "baseBranch": "@{SF_Project_DevelopBranch}"
+      },
+      "@{SF_Project_HotfixBranch}": {
+        "baseBranch": "@{SF_Project_MainBranch}"
+      }
+    },
+    "accman": {
+      "@{SF_Project_DevelopBranch}": {
+        "baseBranch": "@{SF_Project_MainBranch}",
+        "default": true
+      },
+      "@{SF_Project_ReleaseBranch}": {
+        "baseBranch": "@{SF_Project_DevelopBranch}"
+      },
+      "@{SF_Project_HotfixBranch}": {
+        "baseBranch": "@{SF_Project_MainBranch}"
+      }
+    },
+    "@{SF_Project_Key.toLowerCase}": {
+      "@{SF_Project_DevelopBranch}": {
+        "baseBranch": "@{SF_Project_MainBranch}",
+        "default": true
+      },
+      "@{SF_Project_ReleaseBranch}": {
+        "baseBranch": "@{SF_Project_DevelopBranch}"
+      },
+      "@{SF_Project_HotfixBranch}": {
+        "baseBranch": "@{SF_Project_MainBranch}"
+      }
+    },
+    "@{SF_Project_Key.toLowerCase}backup": {
+      "@{Orgs_MasInt.toLowerCase}": {
+        "baseBranch": "main"
+      },
+      "@{Orgs_UAT.toLowerCase}": {
+        "baseBranch": "main"
+      },
+      "@{Orgs_Prod.toLowerCase}": {
+        "baseBranch": "main"
+      },
+      "@{Orgs_HF.toLowerCase}": {
+        "baseBranch": "main"
+      }
+    }
+  },
+  "branchProtections": {
+    "core": {
+      "@{SF_Project_DevelopBranch}": {
+        "allowForcePush": true,
+        "pushAccessLevels": [
+          {
+            "accessLevel": "Maintainer"
+          }
+        ],
+        "mergeAccessLevels": [
+          {
+            "accessLevel": "Maintainer"
+          }
+        ]
+      },
+      "@{SF_Project_ReleaseBranch}": {
+        "allowForcePush": true,
+        "pushAccessLevels": [
+          {
+            "accessLevel": "Maintainer"
+          }
+        ],
+        "mergeAccessLevels": [
+          {
+            "accessLevel": "Maintainer"
+          }
+        ]
+      },
+      "@{SF_Project_HotfixBranch}": {
+        "allowForcePush": true,
+        "pushAccessLevels": [
+          {
+            "accessLevel": "Maintainer"
+          }
+        ],
+        "mergeAccessLevels": [
+          {
+            "accessLevel": "Maintainer"
+          }
+        ]
+      }
+    },
+    "accman": {
+      "@{SF_Project_DevelopBranch}": {
+        "allowForcePush": true,
+        "pushAccessLevels": [
+          {
+            "accessLevel": "Maintainer"
+          }
+        ],
+        "mergeAccessLevels": [
+          {
+            "accessLevel": "Maintainer"
+          }
+        ]
+      },
+      "@{SF_Project_ReleaseBranch}": {
+        "allowForcePush": true,
+        "pushAccessLevels": [
+          {
+            "accessLevel": "Maintainer"
+          }
+        ],
+        "mergeAccessLevels": [
+          {
+            "accessLevel": "Maintainer"
+          }
+        ]
+      },
+      "@{SF_Project_HotfixBranch}": {
+        "allowForcePush": true,
+        "pushAccessLevels": [
+          {
+            "accessLevel": "Maintainer"
+          }
+        ],
+        "mergeAccessLevels": [
+          {
+            "accessLevel": "Maintainer"
+          }
+        ]
+      }
+    },
+    "@{SF_Project_Key.toLowerCase}": {
+      "@{SF_Project_DevelopBranch}": {
+        "allowForcePush": true,
+        "pushAccessLevels": [
+          {
+            "accessLevel": "Maintainer"
+          }
+        ],
+        "mergeAccessLevels": [
+          {
+            "accessLevel": "Maintainer"
+          }
+        ]
+      },
+      "@{SF_Project_ReleaseBranch}": {
+        "allowForcePush": true,
+        "pushAccessLevels": [
+          {
+            "accessLevel": "Maintainer"
+          }
+        ],
+        "mergeAccessLevels": [
+          {
+            "accessLevel": "Maintainer"
+          }
+        ]
+      },
+      "@{SF_Project_HotfixBranch}": {
+        "allowForcePush": true,
+        "pushAccessLevels": [
+          {
+            "accessLevel": "Maintainer"
+          }
+        ],
+        "mergeAccessLevels": [
+          {
+            "accessLevel": "Maintainer"
+          }
+        ]
+      }
+    }
+  },
+  "approvalSetting": {
+    "@{SF_Project_Key.toLowerCase}": {
+      "allowAuthorApproval": false,
+      "allowCommitterApproval": false,
+      "allowOverridesToApproverListPerMergeRequest": false,
+      "requireReauthenticationToApprove": false,
+      "retainApprovalsOnPush": false
+    }
+  },
+  "approvalRules": {
+    "@{SF_Project_Key.toLowerCase}": {
+      "@{SF_Project_DevelopBranch}": {
+        "protectedBranches": ["@{SF_Project_DevelopBranch}"],
+        "approvalsRequired": 1,
+        "users": [],
+        "projectaccesstokens": ["CI_AUTO_APPROVER"]
+      },
+      "@{SF_Project_ReleaseBranch}": {
+        "protectedBranches": ["@{SF_Project_ReleaseBranch}"],
+        "approvalsRequired": 1,
+        "users": [],
+        "projectaccesstokens": ["CI_AUTO_APPROVER"]
+      },
+      "@{SF_Project_HotfixBranch}": {
+        "protectedBranches": ["@{SF_Project_HotfixBranch}"],
+        "approvalsRequired": 1,
+        "users": [],
+        "projectaccesstokens": ["CI_AUTO_APPROVER"]
+      }
+    }
+  },
+  "pipelineTriggerTokens": {
+    "@{CITools_RepositoryName.toLowerCase}": {
+      "@{CITools_PipelineTriggerTokenDescription}": {}
+    },
+    "core": {
+      "@{SF_Project_PipelineTriggerTokenDescription}": {}
+    },
+    "accman": {
+      "@{SF_Project_PipelineTriggerTokenDescription}": {}
+    },
+    "@{SF_Project_Key.toLowerCase}": {
+      "@{SF_Project_PipelineTriggerTokenDescription}": {}
+    }
+  },
+  "variables": {
+    "ASFDXTOOLS_REP_BRANCH": {
+      "project": null,
+      "description": "The branch which contains the ASFDXTools",
+      "variable_type": "env_var",
+      "value": "release/@{ASFDXTools_Version}",
+      "protected": false,
+      "raw": false,
+      "masked": false,
+      "masked_and_hidden": false
+    },
+    "ASFDXTOOLS_REP_URL": {
+      "project": null,
+      "description": "The repository containing the ASFDXTools",
+      "variable_type": "env_var",
+      "value": "@{CI_BaseUrl}/@{CI_GroupKey}/@{ASFDXTools_RepositoryName.toLowerCase}.git",
+      "protected": false,
+      "raw": false,
+      "masked": false,
+      "masked_and_hidden": false
+    },
+    "CI_COMMIT_REF_SLUG": {
+      "project": null,
+      "description": "The ASFDXTools version to use",
+      "variable_type": "env_var",
+      "value": "@{ASFDXTools_Version}",
+      "protected": false,
+      "raw": false,
+      "masked": false,
+      "masked_and_hidden": false
+    },
+    "CI_CRED_TOKEN": {
+      "project": null,
+      "variable_type": "env_var",
+      "description": "The token used when executing operations",
+      "value": "@{CI_CRED_TOKEN}",
+      "protected": false,
+      "raw": false,
+      "masked": false,
+      "masked_and_hidden": false
+    },
+    "CI_CRED_USERNAME": {
+      "project": null,
+      "variable_type": "env_var",
+      "description": "The CI user used when executing operations",
+      "value": "@{CI_UserName}",
+      "protected": false,
+      "raw": false,
+      "masked": false,
+      "masked_and_hidden": false
+    },
+    "FINISH_PR_ACTION_TOKEN_core": {
+      "project": null,
+      "variable_type": "env_var",
+      "description": "The token to automatically trigger pipelines",
+      "value": "core/finish_pr_action",
+      "protected": false,
+      "raw": false,
+      "masked": false,
+      "masked_and_hidden": false
+    },
+    "FINISH_PR_ACTION_TOKEN_accman": {
+      "project": null,
+      "variable_type": "env_var",
+      "description": "The token to automatically trigger pipelines",
+      "value": "accman/finish_pr_action",
+      "protected": false,
+      "raw": false,
+      "masked": false,
+      "masked_and_hidden": false
+    },
+    "FINISH_PR_ACTION_TOKEN_@{SF_Project_Key.toLowerCase}": {
+      "project": null,
+      "variable_type": "env_var",
+      "description": "The token to automatically trigger pipelines",
+      "value": "@{SF_Project_Key.toLowerCase}/finish_pr_action",
+      "protected": false,
+      "raw": false,
+      "masked": false,
+      "masked_and_hidden": false
+    },
+    "FINISH_PR_ACTION_TOKEN_@{SF_Project_Key.toLowerCase}": {
+      "project": null,
+      "variable_type": "env_var",
+      "description": "The token to automatically trigger pipelines",
+      "value": "",
+      "protected": false,
+      "raw": false,
+      "masked": false,
+      "masked_and_hidden": false
+    },
+    "GITLABTOOLS_REP_URL": {
+      "project": null,
+      "variable_type": "env_var",
+      "description": "The repository containing the CI tools",
+      "value": "@{CI_BaseUrl}/@{CI_GroupKey}/@{CITools_RepositoryName.toLowerCase}.git",
+      "protected": false,
+      "raw": false,
+      "masked": false,
+      "masked_and_hidden": false
+    },
+    "GITLABTOOLS_REP_BRANCH": {
+      "project": null,
+      "variable_type": "env_var",
+      "description": "The repository branch containing the CI tools",
+      "value": "@{CITools_RepositoryDefaultBranch}",
+      "protected": false,
+      "raw": false,
+      "masked": false,
+      "masked_and_hidden": false
+    },
+    "SFDC_INSTALLATIONKEYS": {
+      "project": null,
+      "variable_type": "env_var",
+      "description": "Installation keys for packages (package key:installation key, multiple packages are separated by comma",
+      "value": "",
+      "protected": false,
+      "raw": false,
+      "masked": false,
+      "masked_and_hidden": false
+    },
+    "@{Orgs_DevHub.toUpperCase}_CONNECTEDAPPCONSUMERKEY": {
+      "project": null,
+      "variable_type": "env_var",
+      "description": "Consumer key of the connected app inside that org",
+      "value": "",
+      "protected": false,
+      "raw": false,
+      "masked": false,
+      "masked_and_hidden": false
+    },
+    "@{Orgs_DevHub.toUpperCase}_CONNECTEDAPPJWTKEYFILE": {
+      "project": null,
+      "variable_type": "file",
+      "description": "JWT key file of the connected app inside that org",
+      "value": "",
+      "protected": false,
+      "raw": false,
+      "masked": false,
+      "masked_and_hidden": false
+    },
+    "@{Orgs_Dev.toUpperCase}_CONNECTEDAPPCONSUMERKEY": {
+      "project": null,
+      "variable_type": "env_var",
+      "description": "Consumer key of the connected app inside that org",
+      "value": "",
+      "protected": false,
+      "raw": false,
+      "masked": false,
+      "masked_and_hidden": false
+    },
+    "@{Orgs_Dev.toUpperCase}_CONNECTEDAPPJWTKEYFILE": {
+      "project": null,
+      "variable_type": "file",
+      "description": "JWT key file of the connected app inside that org",
+      "value": "",
+      "protected": false,
+      "raw": false,
+      "masked": false,
+      "masked_and_hidden": false
+    },
+    "@{Orgs_MasInt.toUpperCase}_CONNECTEDAPPCONSUMERKEY": {
+      "project": null,
+      "variable_type": "env_var",
+      "description": "Consumer key of the connected app inside that org",
+      "value": "",
+      "protected": false,
+      "raw": false,
+      "masked": false,
+      "masked_and_hidden": false
+    },
+    "@{Orgs_MasInt.toUpperCase}_CONNECTEDAPPJWTKEYFILE": {
+      "project": null,
+      "variable_type": "file",
+      "description": "JWT key file of the connected app inside that org",
+      "value": "",
+      "protected": false,
+      "raw": false,
+      "masked": false,
+      "masked_and_hidden": false
+    },
+    "@{Orgs_UAT.toUpperCase}_CONNECTEDAPPCONSUMERKEY": {
+      "project": null,
+      "variable_type": "env_var",
+      "description": "Consumer key of the connected app inside that org",
+      "value": "",
+      "protected": false,
+      "raw": false,
+      "masked": false,
+      "masked_and_hidden": false
+    },
+    "@{Orgs_UAT.toUpperCase}_CONNECTEDAPPJWTKEYFILE": {
+      "project": null,
+      "variable_type": "file",
+      "description": "JWT key file of the connected app inside that org",
+      "value": "",
+      "protected": false,
+      "raw": false,
+      "masked": false,
+      "masked_and_hidden": false
+    },
+    "@{Orgs_Prod.toUpperCase}_CONNECTEDAPPCONSUMERKEY": {
+      "project": null,
+      "variable_type": "env_var",
+      "description": "Consumer key of the connected app inside that org",
+      "value": "",
+      "protected": false,
+      "raw": false,
+      "masked": false,
+      "masked_and_hidden": false
+    },
+    "@{Orgs_Prod.toUpperCase}_CONNECTEDAPPJWTKEYFILE": {
+      "project": null,
+      "variable_type": "file",
+      "description": "JWT key file of the connected app inside that org",
+      "value": "",
+      "protected": false,
+      "raw": false,
+      "masked": false,
+      "masked_and_hidden": false
+    },
+    "@{Orgs_HF.toUpperCase}_CONNECTEDAPPCONSUMERKEY": {
+      "project": null,
+      "variable_type": "env_var",
+      "description": "Consumer key of the connected app inside that org",
+      "value": "",
+      "protected": false,
+      "raw": false,
+      "masked": false,
+      "masked_and_hidden": false
+    },
+    "@{Orgs_HF.toUpperCase}_CONNECTEDAPPJWTKEYFILE": {
+      "project": null,
+      "variable_type": "file",
+      "description": "JWT key file of the connected app inside that org",
+      "value": "",
+      "protected": false,
+      "raw": false,
+      "masked": false,
+      "masked_and_hidden": false
+    },
+    "CORE_INSTALLATIONKEY": {
+      "project": "core",
+      "variable_type": "env_var",
+      "description": "Installation key for this package",
+      "value": "",
+      "protected": false,
+      "raw": false,
+      "masked": false,
+      "masked_and_hidden": false
+    },
+    "ACCMAN_INSTALLATIONKEY": {
+      "project": "accman",
+      "variable_type": "env_var",
+      "description": "Installation key for this package",
+      "value": "",
+      "protected": false,
+      "raw": false,
+      "masked": false,
+      "masked_and_hidden": false
+    },
+    "CI_AUTO_APPROVER_CRED_TOKEN": {
+      "project": "@{SF_Project_Key.toLowerCase}",
+      "variable_type": "env_var",
+      "description": "The token used when automatically approving merge requests",
+      "value": "",
+      "protected": false,
+      "raw": false,
+      "masked": false,
+      "masked_and_hidden": false
+    },
+    "PR_DEFAULT_VERSIONRANGE": {
+      "project": "@{SF_Project_Key.toLowerCase}",
+      "variable_type": "env_var",
+      "description": "The default range of changes considered in a pull request",
+      "value": "HEAD^",
+      "protected": false,
+      "raw": false,
+      "masked": false,
+      "masked_and_hidden": false
+    }
+  },
+  "webhooks": {
+    "core": {
+      "Dispatch webhook to gitlabtools": {
+        "description": "Dispatches merge request events to gitlabtools to handled approvals.",
+        "url": "https://@{CI_BaseUrl}/api/v4/projects/{CITOOLS_PROJECT_ID}/ref/@{CITools_RepositoryDefaultBranch}/trigger/pipeline?token={PIPELINE_TRIGGER_TOKEN}&private_token={PRIVATE_TOKEN}"
+      }
+    },
+    "accman": {
+      "Dispatch webhook to gitlabtools": {
+        "description": "Dispatches merge request events to gitlabtools to handled approvals.",
+        "url": "https://@{CI_BaseUrl}/api/v4/projects/{CITOOLS_PROJECT_ID}/ref/@{CITools_RepositoryDefaultBranch}/trigger/pipeline?token={PIPELINE_TRIGGER_TOKEN}&private_token={PRIVATE_TOKEN}"
+      }
+    },
+    "@{SF_Project_Key.toLowerCase}": {
+      "Dispatch webhook to @{CITools_RepositoryName}": {
+        "description": "Dispatches merge request events to @{CITools_RepositoryName} to handled approvals.",
+        "url": "https://@{CI_BaseUrl}/api/v4/projects/{CITOOLS_PROJECT_ID}/ref/@{CITools_RepositoryDefaultBranch}/trigger/pipeline?token={PIPELINE_TRIGGER_TOKEN}"
+      }
+    }
+  },
+  "pipelineSchedules": {
+    "dockercontainer": {
+      "Rebuild container (@{ASFDXTools_Version})":{
+        "cron": "0 0 * * *",
+        "timezone": "Europe/Berlin",
+        "ref": "refs/heads/main",
+        "active": false,
+        "variables": {
+          "ASFDXTOOLS_VERSION": {
+            "type": "env_var",
+            "value": "@{ASFDXTools_Version}",
+            "raw": false
+          },
+          "CI_COMMIT_REF_SLUG": {
+            "type": "env_var",
+            "value": "@{ASFDXTools_Version}",
+            "raw": false
+          },
+          "ASFDXTOOLS_BRANCH":{
+            "type": "env_var",
+            "value": "@{ASFDXTools_RepositoryDefaultBranch}",
+            "raw": false
+          }
+        }
+      }
+    },
+    "core": {
+      "11. Analyze @{SF_Project_DevelopBranch} branch": {
+        "cron": "0 0 * * *",
+        "timezone": "Europe/Berlin",
+        "ref": "refs/heads/@{SF_Project_DevelopBranch}",
+        "active": false,
+        "variables": {
+          "ACTION": {
+            "type": "env_var",
+            "value": "analyze",
+            "raw": false
+          },
+          "BRANCH": {
+            "type": "env_var",
+            "value": "@{SF_Project_DevelopBranch}",
+            "raw": false
+          },
+          "SRC_REP_KEY": {
+            "type": "env_var",
+            "value": "core",
+            "raw": false
+          },
+          "SFDXCLIFLAGS": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          }
+        }
+      },
+      "15. Run Tests for @{SF_Project_DevelopBranch} branch in scratch org": {
+        "cron": "0 0 * * *",
+        "timezone": "Europe/Berlin",
+        "ref": "refs/heads/@{SF_Project_DevelopBranch}",
+        "active": false,
+        "variables": {
+          "ACTION": {
+            "type": "env_var",
+            "value": "test",
+            "raw": false
+          },
+          "BRANCH": {
+            "type": "env_var",
+            "value": "@{SF_Project_DevelopBranch}",
+            "raw": false
+          },
+          "SRC_REP_KEY": {
+            "type": "env_var",
+            "value": "core",
+            "raw": false
+          },
+          "SFDXCLIFLAGS": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          }
+        }
+      },
+      "16. Update pool for @{SF_Project_DevelopBranch} branch": {
+        "cron": "0 0 * * *",
+        "timezone": "Europe/Berlin",
+        "ref": "refs/heads/@{SF_Project_DevelopBranch}",
+        "active": false,
+        "variables": {
+          "ACTION": {
+            "type": "env_var",
+            "value": "updatepool",
+            "raw": false
+          },
+          "BRANCH": {
+            "type": "env_var",
+            "value": "@{SF_Project_DevelopBranch}",
+            "raw": false
+          },
+          "CLIENTID": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          },
+          "CONTAINS": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          },
+          "DURATIONDAYS": {
+            "type": "env_var",
+            "value": "7",
+            "raw": false
+          },
+          "IPRANGES": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          },
+          "NOANCESTORS": {
+            "type": "env_var",
+            "value": "false",
+            "raw": false
+          },
+          "NONAMESPACE": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          },
+          "ORGDEFINITIONFILE": {
+            "type": "env_var",
+            "value": "config/project-scratch-def.json",
+            "raw": false
+          },
+          "POOLSIZE": {
+            "type": "env_var",
+            "value": "1",
+            "raw": false
+          },
+          "POSTFIX": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          },
+          "SRC_REP_KEY": {
+            "type": "env_var",
+            "value": "core",
+            "raw": false
+          },
+          "SFDXCLIFLAGS": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          },
+          "USERDEFINITIONFILE": {
+            "type": "env_var",
+            "value": "config/default-user-def.json",
+            "raw": false
+          }
+        }
+      },
+      "17. Checkout pool member from @{SF_Project_DevelopBranch} branch": {
+        "cron": "0 0 * * *",
+        "timezone": "Europe/Berlin",
+        "ref": "refs/heads/@{SF_Project_DevelopBranch}",
+        "active": false,
+        "variables": {
+          "ACTION": {
+            "type": "env_var",
+            "value": "checkoutpoolmember",
+            "raw": false
+          },
+          "BRANCH": {
+            "type": "env_var",
+            "value": "@{SF_Project_DevelopBranch}",
+            "raw": false
+          },
+          "ORGDEFINITIONFILE": {
+            "type": "env_var",
+            "value": "config/project-scratch-def.json",
+            "raw": false
+          },
+          "PURPOSE": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          },
+          "POSTFIX": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          },
+          "SRC_REP_KEY": {
+            "type": "env_var",
+            "value": "core",
+            "raw": false
+          },
+          "SFDXCLIFLAGS": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          },
+          "USEDBY": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          },
+          "USERDEFINITIONFILE": {
+            "type": "env_var",
+            "value": "config/default-user-def.json",
+            "raw": false
+          }
+        }
+      },
+      "21. Analyze @{SF_Project_ReleaseBranch} branch": {
+        "cron": "0 0 * * *",
+        "timezone": "Europe/Berlin",
+        "ref": "refs/heads/@{SF_Project_ReleaseBranch}",
+        "active": false,
+        "variables": {
+          "ACTION": {
+            "type": "env_var",
+            "value": "analyze",
+            "raw": false
+          },
+          "BRANCH": {
+            "type": "env_var",
+            "value": "@{SF_Project_ReleaseBranch}",
+            "raw": false
+          },
+          "SRC_REP_KEY": {
+            "type": "env_var",
+            "value": "core",
+            "raw": false
+          },
+          "SFDXCLIFLAGS": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          }
+        }
+      },
+      "25. Run Tests for @{SF_Project_ReleaseBranch} branch in scratch org": {
+        "cron": "0 0 * * *",
+        "timezone": "Europe/Berlin",
+        "ref": "refs/heads/@{SF_Project_ReleaseBranch}",
+        "active": false,
+        "variables": {
+          "ACTION": {
+            "type": "env_var",
+            "value": "test",
+            "raw": false
+          },
+          "BRANCH": {
+            "type": "env_var",
+            "value": "@{SF_Project_ReleaseBranch}",
+            "raw": false
+          },
+          "SRC_REP_KEY": {
+            "type": "env_var",
+            "value": "core",
+            "raw": false
+          },
+          "SFDXCLIFLAGS": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          }
+        }
+      },
+      "26. Update pool for @{SF_Project_ReleaseBranch} branch": {
+        "cron": "0 0 * * *",
+        "timezone": "Europe/Berlin",
+        "ref": "refs/heads/@{SF_Project_ReleaseBranch}",
+        "active": false,
+        "variables": {
+          "ACTION": {
+            "type": "env_var",
+            "value": "updatepool",
+            "raw": false
+          },
+          "BRANCH": {
+            "type": "env_var",
+            "value": "@{SF_Project_ReleaseBranch}",
+            "raw": false
+          },
+          "CLIENTID": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          },
+          "CONTAINS": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          },
+          "DURATIONDAYS": {
+            "type": "env_var",
+            "value": "7",
+            "raw": false
+          },
+          "IPRANGES": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          },
+          "NOANCESTORS": {
+            "type": "env_var",
+            "value": "false",
+            "raw": false
+          },
+          "NONAMESPACE": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          },
+          "ORGDEFINITIONFILE": {
+            "type": "env_var",
+            "value": "config/project-scratch-def.json",
+            "raw": false
+          },
+          "POOLSIZE": {
+            "type": "env_var",
+            "value": "1",
+            "raw": false
+          },
+          "POSTFIX": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          },
+          "SRC_REP_KEY": {
+            "type": "env_var",
+            "value": "core",
+            "raw": false
+          },
+          "SFDXCLIFLAGS": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          },
+          "USERDEFINITIONFILE": {
+            "type": "env_var",
+            "value": "config/default-user-def.json",
+            "raw": false
+          }
+        }
+      },
+      "27. Checkout pool member from @{SF_Project_ReleaseBranch} branch": {
+        "cron": "0 0 * * *",
+        "timezone": "Europe/Berlin",
+        "ref": "refs/heads/@{SF_Project_ReleaseBranch}",
+        "active": false,
+        "variables": {
+          "ACTION": {
+            "type": "env_var",
+            "value": "checkoutpoolmember",
+            "raw": false
+          },
+          "BRANCH": {
+            "type": "env_var",
+            "value": "@{SF_Project_ReleaseBranch}",
+            "raw": false
+          },
+          "ORGDEFINITIONFILE": {
+            "type": "env_var",
+            "value": "config/project-scratch-def.json",
+            "raw": false
+          },
+          "PURPOSE": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          },
+          "POSTFIX": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          },
+          "SRC_REP_KEY": {
+            "type": "env_var",
+            "value": "core",
+            "raw": false
+          },
+          "SFDXCLIFLAGS": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          },
+          "USEDBY": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          },
+          "USERDEFINITIONFILE": {
+            "type": "env_var",
+            "value": "config/default-user-def.json",
+            "raw": false
+          }
+        }
+      },
+      "41. Analyze @{SF_Project_HotfixBranch} branch": {
+        "cron": "0 0 * * *",
+        "timezone": "Europe/Berlin",
+        "ref": "refs/heads/@{SF_Project_HotfixBranch}",
+        "active": false,
+        "variables": {
+          "ACTION": {
+            "type": "env_var",
+            "value": "analyze",
+            "raw": false
+          },
+          "BRANCH": {
+            "type": "env_var",
+            "value": "@{SF_Project_HotfixBranch}",
+            "raw": false
+          },
+          "SRC_REP_KEY": {
+            "type": "env_var",
+            "value": "core",
+            "raw": false
+          },
+          "SFDXCLIFLAGS": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          }
+        }
+      },
+      "45. Run Tests for @{SF_Project_HotfixBranch} branch in scratch org": {
+        "cron": "0 0 * * *",
+        "timezone": "Europe/Berlin",
+        "ref": "refs/heads/@{SF_Project_HotfixBranch}",
+        "active": false,
+        "variables": {
+          "ACTION": {
+            "type": "env_var",
+            "value": "test",
+            "raw": false
+          },
+          "BRANCH": {
+            "type": "env_var",
+            "value": "@{SF_Project_HotfixBranch}",
+            "raw": false
+          },
+          "SRC_REP_KEY": {
+            "type": "env_var",
+            "value": "core",
+            "raw": false
+          },
+          "SFDXCLIFLAGS": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          }
+        }
+      }
+    },
+    "accman": {
+      "11. Analyze @{SF_Project_DevelopBranch} branch": {
+        "cron": "0 0 * * *",
+        "timezone": "Europe/Berlin",
+        "ref": "refs/heads/@{SF_Project_DevelopBranch}",
+        "active": false,
+        "variables": {
+          "ACTION": {
+            "type": "env_var",
+            "value": "analyze",
+            "raw": false
+          },
+          "BRANCH": {
+            "type": "env_var",
+            "value": "@{SF_Project_DevelopBranch}",
+            "raw": false
+          },
+          "SRC_REP_KEY": {
+            "type": "env_var",
+            "value": "accman",
+            "raw": false
+          },
+          "SFDXCLIFLAGS": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          }
+        }
+      },
+      "15. Run Tests for @{SF_Project_DevelopBranch} branch in @{Orgs_MasInt} org": {
+        "cron": "0 0 * * *",
+        "timezone": "Europe/Berlin",
+        "ref": "refs/heads/@{SF_Project_DevelopBranch}",
+        "active": false,
+        "variables": {
+          "ACTION": {
+            "type": "env_var",
+            "value": "test",
+            "raw": false
+          },
+          "BRANCH": {
+            "type": "env_var",
+            "value": "@{SF_Project_DevelopBranch}",
+            "raw": false
+          },
+          "ORG": {
+            "type": "env_var",
+            "value": "@{Orgs_UAT}",
+            "raw": false
+          },
+          "SRC_REP_KEY": {
+            "type": "env_var",
+            "value": "accman",
+            "raw": false
+          },
+          "SFDXCLIFLAGS": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          }
+        }
+      },
+      "21. Analyze @{SF_Project_ReleaseBranch} branch": {
+        "cron": "0 0 * * *",
+        "timezone": "Europe/Berlin",
+        "ref": "refs/heads/@{SF_Project_ReleaseBranch}",
+        "active": false,
+        "variables": {
+          "ACTION": {
+            "type": "env_var",
+            "value": "analyze",
+            "raw": false
+          },
+          "BRANCH": {
+            "type": "env_var",
+            "value": "@{SF_Project_ReleaseBranch}",
+            "raw": false
+          },
+          "SRC_REP_KEY": {
+            "type": "env_var",
+            "value": "accman",
+            "raw": false
+          },
+          "SFDXCLIFLAGS": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          }
+        }
+      },
+      "25. Run Tests for @{SF_Project_ReleaseBranch} branch in @{Orgs_UAT} org": {
+        "cron": "0 0 * * *",
+        "timezone": "Europe/Berlin",
+        "ref": "refs/heads/@{SF_Project_ReleaseBranch}",
+        "active": false,
+        "variables": {
+          "ACTION": {
+            "type": "env_var",
+            "value": "test",
+            "raw": false
+          },
+          "BRANCH": {
+            "type": "env_var",
+            "value": "@{SF_Project_ReleaseBranch}",
+            "raw": false
+          },
+          "ORG": {
+            "type": "env_var",
+            "value": "@{Orgs_UAT}",
+            "raw": false
+          },
+          "SRC_REP_KEY": {
+            "type": "env_var",
+            "value": "accman",
+            "raw": false
+          },
+          "SFDXCLIFLAGS": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          }
+        }
+      },
+      "41. Analyze @{SF_Project_HotfixBranch} branch": {
+        "cron": "0 0 * * *",
+        "timezone": "Europe/Berlin",
+        "ref": "refs/heads/@{SF_Project_HotfixBranch}",
+        "active": false,
+        "variables": {
+          "ACTION": {
+            "type": "env_var",
+            "value": "analyze",
+            "raw": false
+          },
+          "BRANCH": {
+            "type": "env_var",
+            "value": "@{SF_Project_HotfixBranch}",
+            "raw": false
+          },
+          "SRC_REP_KEY": {
+            "type": "env_var",
+            "value": "accman",
+            "raw": false
+          },
+          "SFDXCLIFLAGS": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          }
+        }
+      },
+      "45. Run Tests for @{SF_Project_HotfixBranch} branch in @{Orgs_UAT} org": {
+        "cron": "0 0 * * *",
+        "timezone": "Europe/Berlin",
+        "ref": "refs/heads/@{SF_Project_HotfixBranch}",
+        "active": false,
+        "variables": {
+          "ACTION": {
+            "type": "env_var",
+            "value": "test",
+            "raw": false
+          },
+          "BRANCH": {
+            "type": "env_var",
+            "value": "@{SF_Project_HotfixBranch}",
+            "raw": false
+          },
+          "ORG": {
+            "type": "env_var",
+            "value": "@{Orgs_UAT}",
+            "raw": false
+          },
+          "SRC_REP_KEY": {
+            "type": "env_var",
+            "value": "accman",
+            "raw": false
+          },
+          "SFDXCLIFLAGS": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          }
+        }
+      }
+    },
+    "@{SF_Project_Key.toLowerCase}": {
+      "06. Delete branches": {
+        "cron": "0 0 * * *",
+        "timezone": "Europe/Berlin",
+        "ref": "refs/heads/@{SF_Project_DevelopBranch}",
+        "active": false,
+        "variables": {
+          "ACTION": {
+            "type": "env_var",
+            "value": "delete_branches",
+            "raw": false
+          },
+          "BRANCH": {
+            "type": "env_var",
+            "value": "@{SF_Project_DevelopBranch}",
+            "raw": false
+          },
+          "RELATIVEGRACEPERIOD": {
+            "type": "env_var",
+            "value": "-10",
+            "raw": false
+          },
+          "RELATIVERESTPERIOD": {
+            "type": "env_var",
+            "value": "-10",
+            "raw": false
+          },
+          "SRC_REP_KEY": {
+            "type": "env_var",
+            "value": "@{SF_Project_Key.toLowerCase}",
+            "raw": false
+          },
+          "SFDXCLIFLAGS": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          }
+        }
+      },
+      "11. Analyze @{SF_Project_DevelopBranch} branch": {
+        "cron": "0 0 * * *",
+        "timezone": "Europe/Berlin",
+        "ref": "refs/heads/@{SF_Project_DevelopBranch}",
+        "active": false,
+        "variables": {
+          "ACTION": {
+            "type": "env_var",
+            "value": "analyze",
+            "raw": false
+          },
+          "BRANCH": {
+            "type": "env_var",
+            "value": "@{SF_Project_DevelopBranch}",
+            "raw": false
+          },
+          "ORG": {
+            "type": "env_var",
+            "value": "@{Orgs_MasInt}",
+            "raw": false
+          },
+          "SRC_REP_KEY": {
+            "type": "env_var",
+            "value": "@{SF_Project_Key.toLowerCase}",
+            "raw": false
+          },
+          "SFDXCLIFLAGS": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          }
+        }
+      },
+      "12. Backup @{Orgs_MasInt} org": {
+        "cron": "0 0 * * *",
+        "timezone": "Europe/Berlin",
+        "ref": "refs/heads/@{SF_Project_DevelopBranch}",
+        "active": false,
+        "variables": {
+          "ACTION": {
+            "type": "env_var",
+            "value": "backup",
+            "raw": false
+          },
+          "ORG": {
+            "type": "env_var",
+            "value": "@{Orgs_MasInt}",
+            "raw": false
+          },
+          "SRC_REP_KEY": {
+            "type": "env_var",
+            "value": "@{SF_Project_Key.toLowerCase}",
+            "raw": false
+          },
+          "SFDXCLIFLAGS": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          }
+        }
+      },
+      "13. Compare Org @{Orgs_MasInt} with branch @{SF_Project_DevelopBranch}": {
+        "cron": "0 0 * * *",
+        "timezone": "Europe/Berlin",
+        "ref": "refs/heads/@{SF_Project_DevelopBranch}",
+        "active": false,
+        "variables": {
+          "ACTION": {
+            "type": "env_var",
+            "value": "compareorgwithbranch",
+            "raw": false
+          },
+          "BRANCH": {
+            "type": "env_var",
+            "value": "@{SF_Project_DevelopBranch}",
+            "raw": false
+          },
+          "ORG": {
+            "type": "env_var",
+            "value": "@{Orgs_MasInt}",
+            "raw": false
+          },
+          "SRC_REP_KEY": {
+            "type": "env_var",
+            "value": "@{SF_Project_Key.toLowerCase}",
+            "raw": false
+          },
+          "SFDXCLIFLAGS": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          }
+        }
+      },
+      "15. Run Tests for @{SF_Project_DevelopBranch} branch in @{Orgs_MasInt} org": {
+        "cron": "0 0 * * *",
+        "timezone": "Europe/Berlin",
+        "ref": "refs/heads/@{SF_Project_DevelopBranch}",
+        "active": false,
+        "variables": {
+          "ACTION": {
+            "type": "env_var",
+            "value": "test",
+            "raw": false
+          },
+          "APEXDEBUGLOGPOLLINTERVAL": {
+            "type": "env_var",
+            "value": "5",
+            "raw": false
+          },
+          "APEXTESTPOLLINTERVAL": {
+            "type": "env_var",
+            "value": "15",
+            "raw": false
+          },
+          "BRANCH": {
+            "type": "env_var",
+            "value": "@{SF_Project_DevelopBranch}",
+            "raw": false
+          },
+          "ORG": {
+            "type": "env_var",
+            "value": "@{Orgs_MasInt}",
+            "raw": false
+          },
+          "SRC_REP_KEY": {
+            "type": "env_var",
+            "value": "@{SF_Project_Key.toLowerCase}",
+            "raw": false
+          },
+          "SFDXCLIFLAGS": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          }
+        }
+      },
+      "21. Analyze @{SF_Project_ReleaseBranch} branch": {
+        "cron": "0 0 * * *",
+        "timezone": "Europe/Berlin",
+        "ref": "refs/heads/@{SF_Project_ReleaseBranch}",
+        "active": false,
+        "variables": {
+          "ACTION": {
+            "type": "env_var",
+            "value": "analyze",
+            "raw": false
+          },
+          "BRANCH": {
+            "type": "env_var",
+            "value": "@{SF_Project_ReleaseBranch}",
+            "raw": false
+          },
+          "ORG": {
+            "type": "env_var",
+            "value": "@{Orgs_UAT}",
+            "raw": false
+          },
+          "SRC_REP_KEY": {
+            "type": "env_var",
+            "value": "@{SF_Project_Key.toLowerCase}",
+            "raw": false
+          },
+          "SFDXCLIFLAGS": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          }
+        }
+      },
+      "22. Backup @{Orgs_UAT} org": {
+        "cron": "0 0 * * *",
+        "timezone": "Europe/Berlin",
+        "ref": "refs/heads/@{SF_Project_ReleaseBranch}",
+        "active": false,
+        "variables": {
+          "ACTION": {
+            "type": "env_var",
+            "value": "backup",
+            "raw": false
+          },
+          "SRC_REP_KEY": {
+            "type": "env_var",
+            "value": "@{SF_Project_Key.toLowerCase}",
+            "raw": false
+          },
+          "ORG": {
+            "type": "env_var",
+            "value": "@{Orgs_UAT}",
+            "raw": false
+          },
+          "SFDXCLIFLAGS": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          }
+        }
+      },
+      "24. Install Release to @{Orgs_UAT} org": {
+        "cron": "0 0 * * *",
+        "timezone": "Europe/Berlin",
+        "ref": "refs/heads/@{SF_Project_ReleaseBranch}",
+        "active": false,
+        "variables": {
+          "ACTION": {
+            "type": "env_var",
+            "value": "install",
+            "raw": false
+          },
+          "CHECKONLY": {
+            "type": "env_var",
+            "value": "true",
+            "raw": false
+          },
+          "DEPENDENCIESTOHANDLE": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          },
+          "DEPLOYPOLLINTERVAL": {
+            "type": "env_var",
+            "value": "5",
+            "raw": false
+          },
+          "ORG": {
+            "type": "env_var",
+            "value": "@{Orgs_UAT}",
+            "raw": false
+          },
+          "SRC_REP_KEY": {
+            "type": "env_var",
+            "value": "@{SF_Project_Key.toLowerCase}",
+            "raw": false
+          },
+          "SFDXCLIFLAGS": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          },
+          "STEPSTOEXECUTE": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          },
+          "VALIDATEDDEPLOYREQUESTIDS": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          }
+        }
+      },
+      "25. Run Tests for @{SF_Project_ReleaseBranch} branch in @{Orgs_UAT} org": {
+        "cron": "0 0 * * *",
+        "timezone": "Europe/Berlin",
+        "ref": "refs/heads/@{SF_Project_ReleaseBranch}",
+        "active": false,
+        "variables": {
+          "ACTION": {
+            "type": "env_var",
+            "value": "test",
+            "raw": false
+          },
+          "BRANCH": {
+            "type": "env_var",
+            "value": "@{SF_Project_ReleaseBranch}",
+            "raw": false
+          },
+          "ORG": {
+            "type": "env_var",
+            "value": "@{Orgs_UAT}",
+            "raw": false
+          },
+          "SRC_REP_KEY": {
+            "type": "env_var",
+            "value": "@{SF_Project_Key.toLowerCase}",
+            "raw": false
+          },
+          "SFDXCLIFLAGS": {
+            "type": "env_var",
+            "value": "",
+            "raw": false
+          }
+        }
+      }
+    }
+  },
+  "orgs": {
+    "@{Orgs_Dev}": {
+    },
+    "@{Orgs_MasInt}": {
+    },
+    "@{Orgs_UAT}": {
+    },
+    "@{Orgs_Prod}": {
+    },
+    "@{Orgs_HF}": {
+    }
+  }
+}

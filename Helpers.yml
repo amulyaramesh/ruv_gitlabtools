@@ -1,0 +1,1414 @@
+.helpers: &helpers |
+  ##NoShebangPlease
+
+  # Function to add an error to the output log
+  function logError() {
+    echo ""
+    echo -e "\u001B[31m\u001B[1m-----------\u001B[0m"
+    echo -e "\u001B[31m\u001B[1m$1\u001B[0m"
+    echo -e "\u001B[31m\u001B[1m-----------\u001B[0m"
+  }
+
+  # Function to add a level 1 section to the output log
+  function logLevel1Section() {
+    local currentTimeStr
+    currentTimeStr=$(date -u +"%T")
+    echo ""
+    echo -e "\u001B[34m\u001B[1m===========\u001B[0m"
+    echo -e "\u001B[34m\u001B[1m$1\u001B[0m ($currentTimeStr)"
+    echo -e "\u001B[34m\u001B[1m===========\u001B[0m"
+  }
+
+  # Function to add a level 2 section to the output log
+  function logLevel2Section() {
+    local currentTimeStr
+    currentTimeStr=$(date -u +"%T")
+    echo ""
+    echo -e "\u001B[34m\u001B[1m-----------\u001B[0m"
+    echo -e "\u001B[34m\u001B[1m$1\u001B[0m ($currentTimeStr)"
+    echo -e "\u001B[34m\u001B[1m-----------\u001B[0m"
+  }
+
+  # Function to add a level 3 section to the output log
+  function logLevel3Section() {
+    local currentTimeStr
+    currentTimeStr=$(date -u +"%T")
+    echo ""
+    echo -e "\u001B[34m\u001B[1m...........\u001B[0m"
+    echo -e "\u001B[34m\u001B[1m$1\u001B[0m ($currentTimeStr)"
+    echo -e "\u001B[34m\u001B[1m...........\u001B[0m"
+  }
+
+  # Function to add a warning message to the output log
+  function logWarn() {
+    echo ""
+    echo -e "\u001B[33m\u001B[1m-----------\u001B[0m"
+    echo -e "\u001B[33m\u001B[1m$1\u001B[0m"
+    echo -e "\u001B[33m\u001B[1m-----------\u001B[0m"
+  }
+
+  # Function to add a success message to the output log
+  function logSuccess() {
+    local currentTimeStr
+    currentTimeStr=$(date -u +"%T")
+    echo ""
+    echo -e "\u001B[32m\u001B[1m-----------\u001B[0m"
+    echo -e "\u001B[32m\u001B[1m$1\u001B[0m ($currentTimeStr)"
+    echo -e "\u001B[32m\u001B[1m-----------\u001B[0m"
+  }
+
+  # Function to add a success message to the output log
+  function logTitle() {
+    local currentTimeStr
+    currentTimeStr=$(date -u +"%T")
+    echo ""
+    echo -e "\u001B[34m\u001B[1m###########\u001B[0m"
+    echo -e "\u001B[34m\u001B[1m$1\u001B[0m ($currentTimeStr)"
+    echo -e "\u001B[34m\u001B[1m###########\u001B[0m"
+  }
+
+  # Function to install jq json parsing library.
+  function install_jq() {
+    logLevel2Section "Install JQ"
+    apt-get update && apt-get -y install jq
+  }
+
+  # Function to install Groovy.
+  function install_groovy() {
+    #local GROOVY_VERSION
+    #GROOVY_VERSION=4.0.2
+    #logLevel2Section "Install Groovy $GROOVY_VERSION"
+    #wget -q https://groovy.jfrog.io/artifactory/dist-release-local/groovy-zips/apache-groovy-binary-$GROOVY_VERSION.zip
+    #unzip apache-groovy-binary-$GROOVY_VERSION.zip -d /opt
+    #rm apache-groovy-binary-$GROOVY_VERSION.zip
+    #mv /opt/groovy-$GROOVY_VERSION /opt/groovy
+    #
+    #export GROOVY_HOME
+    #GROOVY_HOME=/opt/groovy
+    #
+    #export GROOVY_COMMAND
+    #GROOVY_COMMAND=$GROOVY_HOME/bin/groovy
+    #echo "GROOVY_COMMAND=$GROOVY_COMMAND"
+    #
+    #$GROOVY_COMMAND --version
+
+    logLevel2Section "Install Groovy"
+    apt-get update
+    apt-get -y install groovy
+  }
+
+  # Function to configure Groovy inside Docker container.
+  function configure_groovy() {
+    logLevel2Section "Configure groovy"
+
+    export GROOVY_HOME
+    GROOVY_HOME=/opt/groovy
+
+    export GROOVY_COMMAND
+    GROOVY_COMMAND=$GROOVY_HOME/bin/groovy
+    echo "GROOVY_COMMAND=$GROOVY_COMMAND"
+
+    $GROOVY_COMMAND --version
+  }
+
+  # Function to install maven.
+  function install_maven() {
+    #local MAVEN_VERSION
+    #MAVEN_VERSION=3.8.5
+    #logLevel2Section "Install Maven $MAVEN_VERSION"
+    #wget -q https://dlcdn.apache.org/maven/maven-3/$MAVEN_VERSION/binaries/apache-maven-$MAVEN_VERSION-bin.zip
+    #unzip apache-maven-$MAVEN_VERSION-bin.zip -d /opt
+    #rm apache-maven-$MAVEN_VERSION-bin.zip
+    #mv /opt/apache-maven-$MAVEN_VERSION /opt/apache-maven
+    #
+    #export MAVEN_COMMAND
+    #MAVEN_COMMAND=/opt/apache-maven/bin/mvn.sh
+    #echo "MAVEN_COMMAND=$MAVEN_COMMAND"
+    #
+    #$MAVEN_COMMAND --version
+    logLevel2Section "Install Maven"
+    apt-get install maven -y
+  }
+
+  # Function to configure maven inside Docker container.
+  function configure_maven() {
+    logLevel2Section "Configure Maven"
+
+    export MAVEN_COMMAND
+    MAVEN_COMMAND=/usr/bin/mvn
+    echo "MAVEN_COMMAND=$MAVEN_COMMAND"
+
+    $MAVEN_COMMAND --version
+  }
+
+  # Function to install node.
+  function install_node() {
+    logLevel2Section "Install Node"
+    echo "node --version"
+    node --version
+    #echo "npm -v"
+    #npm -v
+    #echo "npm install --global nodemon"
+    npm install --global nodemon
+    #echo "nodemon -v"
+    #nodemon -v
+  }
+
+  # Function to install the Salesforce CLI.
+  function install_salesforce_cli() {
+    logLevel2Section "Install SFDX"
+
+    SALESFORCE_CLI_VERSION=latest
+    npm install --location=global @salesforce/cli@$SALESFORCE_CLI_VERSION
+
+    export SFDX_COMMAND
+    SFDX_COMMAND=$(which sf)
+    echo "SFDX_COMMAND=$SFDX_COMMAND"
+
+    echo "$SFDX_COMMAND --version"
+    $SFDX_COMMAND --version
+    echo "$SFDX_COMMAND plugins --core"
+    $SFDX_COMMAND plugins --core
+  }
+
+  # Function to configure the Salesforce CLI inside Docker container.
+  function configure_salesforce_cli() {
+    logLevel2Section "Configure SFDX"
+
+    export SFDX_COMMAND
+    SFDX_COMMAND=$(which sf)
+    echo "SFDX_COMMAND=$SFDX_COMMAND"
+
+    echo "$SFDX_COMMAND --version"
+    $SFDX_COMMAND --version
+    echo "$SFDX_COMMAND plugins --core"
+    $SFDX_COMMAND plugins --core
+  }
+
+  # Function to set the environment for Salesforce CLI
+  function setenv_salesforce_cli() {
+    logLevel2Section "Set SFDX environment"
+
+    #Set SF environment variables
+    #https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_cli_env_variables.htm
+    #-By default, the CLI periodically checks for and installs updates.
+    # Disable (false) this auto-update check to improve performance of CLI commands.
+    export SF_AUTOUPDATE_DISABLE
+    SF_AUTOUPDATE_DISABLE=true
+    #-Set to true if you want to use the generic UNIX keychain instead of the Linux libsecret library or macOS keychain.
+    # Specify this variable when using the CLI with ssh or "headless" in a CI environment.
+    export SF_USE_GENERIC_UNIX_KEYCHAIN
+    SF_USE_GENERIC_UNIX_KEYCHAIN=true
+    #-Specifies the time, in seconds, that the CLI waits for the Lightning Experience custom domain to resolve and become available in a newly-created scratch org.
+    # If you get errors about My Domain not configured when you try to use a newly-created scratch org, increase this wait time.
+    #export SF_DOMAIN_RETRY=300
+    #-For force:package:create, disables automatic updates to the sfdx-project.json file.
+    export SF_PROJECT_AUTOUPDATE_DISABLE_FOR_PACKAGE_CREATE
+    SF_PROJECT_AUTOUPDATE_DISABLE_FOR_PACKAGE_CREATE=true
+    #-For force:package:version:create, disables automatic updates to the sfdx-project.json file.
+    export SF_PROJECT_AUTOUPDATE_DISABLE_FOR_PACKAGE_VERSION_CREATE
+    SF_PROJECT_AUTOUPDATE_DISABLE_FOR_PACKAGE_VERSION_CREATE=true
+    #-To avoid "ERROR running force:source:deploy:  Metadata API request failed: The org cannot be found"
+    # See https://github.com/forcedotcom/cli/issues/1713
+    export SF_DISABLE_DNS_CHECK
+    SF_DISABLE_DNS_CHECK=true
+    #-Increase log rotation period to avoid
+    # [Error: ENOENT: no such file or directory, rename '/home/vsts_azpcontainer/.sf/sf.log' -> '/home/vsts_azpcontainer/.sf/sf.log.0']
+    # See https://github.com/forcedotcom/cli/issues/1706
+    # This is required at least for long-running tests.
+    export SF_LOG_ROTATION_PERIOD
+    SF_LOG_ROTATION_PERIOD=3d
+    #-Specify up to which number of records oclif should render tables with complex layouts. Default is 10000.
+    export OCLIF_TABLE_LIMIT
+    OCLIF_TABLE_LIMIT=1000
+  }
+
+  # Function to install LWC Jest dependencies.
+  function install_lwc_jest() {
+    logLevel2Section "Install LWC_JEST"
+    npm install --save-dev --global @salesforce/sfdx-lwc-jest
+
+    which lwc-jest
+    export LWCJEST_COMMAND
+    LWCJEST_COMMAND=$(which lwc-jest)
+    echo "LWCJEST_COMMAND=$LWCJEST_COMMAND"
+
+    $LWCJEST_COMMAND --version
+  }
+
+  # Function to install Vlocity.
+  function install_vlocity() {
+    logLevel2Section "Install Vlocity"
+    npm install --global vlocity
+
+    export VLOCITY_COMMAND
+    VLOCITY_COMMAND=vlocity
+    echo "VLOCITY_COMMAND=$VLOCITY_COMMAND"
+
+    $VLOCITY_COMMAND --version
+  }
+
+  # Function to install ASFDXTools.
+  function install_asfdx() {
+    local cwd
+    cwd=$(pwd)
+    echo "cwd=$cwd"
+
+    logLevel2Section "Install typescript"
+    npm install --location=global nodemon typescript
+
+    echo "git clone https://$CI_CRED_USERNAME:$CI_CRED_TOKEN@$ASFDXTOOLS_REP_URL asfdxools"
+    mkdir -p temp
+    cd temp
+    git clone https://$CI_CRED_USERNAME:$CI_CRED_TOKEN@$ASFDXTOOLS_REP_URL asfdxools
+    cd asfdxools
+    echo "git checkout $ASFDXTOOLS_REP_BRANCH"
+    git checkout $ASFDXTOOLS_REP_BRANCH
+
+    logLevel2Section "Compile and install ASFDXTools cloned into temp/asfdxtools based on sources"
+    npm install
+    #unzip -u asfdxtools-4.0.0.zip -d .
+    npm run build-strict
+    npm run link
+
+    cd "$cwd"
+  }
+
+  # Function to configure ASFDXTools inside Docker container.
+  function configure_asfdx() {
+    #Link ASFDXTools again.
+    #Without this, the plugin is not found.
+    local cwd
+    cwd=$(pwd)
+    echo "cwd=$cwd"
+
+    logLevel2Section "Link ASFDXTools in $AGENT_BUILDDIRECTORY/asfdxtools again"
+    cd "$AGENT_BUILDDIRECTORY/asfdxtools"
+    npm run link
+    cd "$cwd"
+  }
+
+  # Function to install all tools
+  # Remove the function afterwards as well.
+  function install_tools() {
+    #Most steps can be skipped when working with a Docker container:
+    #install_groovy
+    #configure_groovy
+    ##install_maven
+    #configure_maven
+    #install_node
+    #install_salesforce_cli
+    #configure_salesforce_cli
+    setenv_salesforce_cli
+    ##install_lwc_jest
+    ##install_vlocity
+    #install_asfdx
+    #configure_asfdx
+  }
+
+  # Checkout gitlab tools repository
+  function checkoutGitLabTools() {
+
+      # Checkout gitlabtools repository so Groovy scripts and
+      # GitLab configuration is available
+      echo "git clone https://$CI_CRED_USERNAME:$CI_CRED_TOKEN@$GITLABTOOLS_REP_URL gitlabtools"
+      mkdir -p temp
+      cd temp
+      git clone "https://$CI_CRED_USERNAME:$CI_CRED_TOKEN@$GITLABTOOLS_REP_URL" gitlabtools
+      cd gitlabtools
+      git checkout $GITLABTOOLS_REP_BRANCH
+      cd ../..
+  }
+  
+  # Returns the config branch used in ciconfig.json determined from a branch (like the PR target branch)
+  # Arguments:
+  #   branch
+  # Sets:
+  #   configBranch to something like release (if the branch is release/all) 
+  function getConfigBranch() {
+      local branch
+      branch=$1
+  
+      if [[ $branch =~ ^(bp-to-.+)[/].+ ]]; then
+          branch="${BASH_REMATCH[1]}"
+      elif [[ $branch =~ ^release[/].* ]]; then
+          branch="release"
+      elif [[ $branch =~ ^hotfix[/].* ]]; then
+          branch="hotfix"
+      fi
+  
+      echo "Return configBranch $branch"
+      configBranch="$branch"
+  }
+  
+  # Returns the org determined in ciconfig.json based on the config branch
+  # Arguments:
+  #   path to config file
+  #   repository key
+  #   branch
+  # Sets:
+  #   org to something like DemoDXInt 
+  function getOrg() {
+      local configFile
+      configFile=$1
+      local repKey
+      repKey=$2
+      local branch
+      branch=$3
+
+      local org_
+      org_=$(jq -r --arg SRCREPKEY "$repKey" --arg CONFIGBRANCH "$branch" '.repkeys | to_entries[] | select(.key==$SRCREPKEY) | .value.branches | to_entries[] | select(.key==$CONFIGBRANCH) | .value.sfdc.org' <"$configFile")
+      echo "Return org $org_"
+      org="$org_"
+  }
+  
+  # Returns the GitLab edition name
+  # Even https://docs.gitlab.com/ee/api/metadata.html returns '"enterprise": true"', so this is not useful.
+  # And https://docs.gitlab.com/ee/api/namespaces.html returns '"plan": "default"', which is not very helpful.
+  # So implement a setting in ciconfig.json.
+  # Sets:
+  #   gitLabEdition to "Free" or "Enterprise"
+  function getGitLabEdition() {
+      #local editionInfos
+      #editionInfos=$(curl --silent --show-error --fail --request GET "$CI_API_V4_URL/metadata?private_token=$CI_CRED_TOKEN")
+      #echo "Edition infos: $editionInfos"
+      #if [ ! "$editionInfos" ]; then
+      #    logError "ERROR Could not determine GitLab edition information."
+      #    exit 1
+      #fi
+      #local isEnterprise
+      #isEnterprise=$(jq -r '.enterprise' <<< "$editionInfos")
+      #if [ "true" == "$isEnterprise" ]; then
+      #    gitLabEdition="Enterprise"
+      #else
+      #    gitLabEdition="Free"
+      #fi
+  
+      local configFile
+      configFile=$1
+
+      local edition
+      edition=$(jq -r '.ci.edition' <"$configFile")
+      echo "edition:$edition"
+      #jq returns "null", not null:
+      #if [ -z "$edition" ]; then
+      if [ "null" == "$edition" ]; then
+          logWarn "Cannot detect GitLab edition in $configFile. Assume it is Free edition."
+          edition="Free"
+      fi
+  
+      echo "Return GitLab edition $edition"
+      gitLabEdition="$edition"
+  }
+
+  # Returns the merge owner
+  # Arguments:
+  #   merge request
+  # Sets:
+  #   mergeRequestOwner
+  function getMergeRequestOwner() {
+      local mergeRequest
+      mergeRequest=$1
+
+      local owner
+      owner=$(jq -r '.author.username' <<< "$mergeRequest")
+
+      echo "Return merge owner $owner"
+      mergeRequestOwner="$owner"
+  }
+  
+  # Returns the merge request draft status
+  # Arguments:
+  #   merge request
+  # Sets:
+  #   draftMR
+  function getMergeRequestDraftStatus() {
+      local mergeRequest
+      mergeRequest=$1
+
+      local draft
+      draft=$(jq -r '.draft' <<< "$mergeRequest")
+
+      echo "Return merge request draft status $draft"
+      draftMR="$draft"
+  }
+  
+  # For a new opened merge request the status is often unchecked (not yet known)
+  # Try to get the real status by checking the merge request up to 10 times.
+  # Arguments:
+  #   merge request url
+  #   merge status
+  #   detailed merge status
+  #   "execute" or "dispatch": when it is "dispatch", it also checks the detailed merge status. 
+  # Sets:
+  #   gitLabMergeStatus
+  function getMergeStatus() {
+      local requestUrl
+      requestUrl=$1
+      local currentMergeStatus
+      currentMergeStatus=$2
+      local currentDetailedMergeStatus
+      currentDetailedMergeStatus=$3
+      local type
+      type=$4
+
+      local mergeStatus
+      mergeStatus="$currentMergeStatus"
+      local detailedMergeStatus
+      detailedMergeStatus="$currentDetailedMergeStatus"
+
+      local x
+      x=0
+      local maxTries
+      maxTries=10
+      local sleep
+      sleep=10
+      local runLoop
+      if [ "execute" == "$type" ]; then
+          if [ "can_be_merged" != "$mergeStatus" ]; then
+              runLoop="yes"
+          else
+              runLoop="no"
+          fi
+      else
+          if [ "can_be_merged" != "$mergeStatus" ] || [ "ci_still_running" == "$detailedMergeStatus" ]; then
+              runLoop="yes"
+          else
+              runLoop="no"
+          fi
+      fi
+      while [ "yes" == "$runLoop" ]
+      do
+          #echo "Command: curl --silent --show-error --fail --request GET \"$requestUrl\""
+          echo "Merge request status for $type event is $mergeStatus / detailed merge request status is $detailedMergeStatus, trying to get latest status (max. $maxTries times, at least the detailed status should not be ci_still_running) after sleeping $sleep seconds, already tried $x times)"
+          sleep $sleep
+          local mergeRequest
+          mergeRequest=$(curl --silent --show-error --fail --request GET "$requestUrl")
+          echo "Merge request details: $mergeRequest"
+          if [ ! "$mergeRequest" ]; then
+              logError "ERROR Could not determine merge request."
+              exit 1
+          fi
+          mergeStatus=$(jq -r '.merge_status' <<< "$mergeRequest")
+          detailedMergeStatus=$(jq -r '.detailed_merge_status' <<< "$mergeRequest")
+
+          if [ "execute" == "$type" ]; then
+              if [ "can_be_merged" != "$mergeStatus" ]; then
+                  runLoop="yes"
+              else
+                  runLoop="no"
+              fi
+          else
+              if [ "can_be_merged" != "$mergeStatus" ] || [ "ci_still_running" == "$detailedMergeStatus" ]; then
+                  runLoop="yes"
+              else
+                  runLoop="no"
+              fi
+          fi
+  
+          if [ "yes" == "$runLoop" ]; then
+              if [ "ci_still_running" == "$detailedMergeStatus" ]; then
+                  echo "Detailed merge request status is still $detailedMergeStatus, continue waiting until the detailed status has been changed."
+              else
+                  x=$(( $x + 1 ))
+                  if [ "$x" -eq "$maxTries" ]; then
+                      logError "Merge request status is still $mergeStatus / detailed merge request status is still $detailedMergeStatus, cannot continue"
+                      exit 1
+                  fi
+              fi
+          fi
+      done
+
+      echo "Return merge request status $mergeStatus / detailed merge request status $detailedMergeStatus"
+      gitLabMergeStatus="$mergeStatus"
+      gitLabDetailedMergeStatus="$detailedMergeStatus"
+  }
+
+  # Find the number of required approvers in config file
+  # Arguments:
+  #   location of ciconfig.json
+  # Sets:
+  #   countRequiredApprovals
+  function getCountRequiredApprovalsFromConfig() {
+      local configFile
+      configFile=$1
+
+      #If the MR can be merged, check if there is the expected count of approvals.
+      #This is needed as in free edition the merge request approvals is not available.
+      local countApprovals
+      countApprovals=$(jq -r '.ci.countrequiredapprovals' <"$configFile")
+      echo "countApprovals:$countApprovals"
+      #jq returns "null", not null:
+      #if [ ! "$countApprovals" ]; then
+      if [ "null" == "$countApprovals" ]; then
+          #Default to "no required approvals"
+          logWarn "Cannot detect count of approvers in $configFile. Continue with 1."
+          countApprovals=1
+      fi
+
+      echo "Return $countApprovals required approvals"
+      countRequiredApprovals="$countApprovals"
+  }
+
+  # Find the number of required approvers in GitLab
+  # Arguments:
+  #   Approval request details
+  # Sets:
+  #   countRequiredApprovals
+  function getCountRequiredApprovalsFromGitLab() {
+      local configFile
+      configFile=$1
+      local approvalRequest
+      approvalRequest=$2
+
+      local countApprovals
+      countApprovals=$(jq -r '.approvals_required' <<<"$approvalRequest")
+
+      local reduceCountOfApprovers
+      reduceCountOfApprovers=$(jq -r '.ci.reduceapprovercountbecauseofmergebutton' <"$configFile")
+      echo "reduceCountOfApprovers:$reduceCountOfApprovers"
+      #jq returns "null", not null:
+      #if [ ! "$reduceCountOfApprovers" ]; then
+      if [ "null" == "$reduceCountOfApprovers" ]; then
+          #Default to "do not reduce"
+          logWarn "Cannot detect whether to reduce count of approvers because it is higher than required to hide the Merge button. Continue with false."
+          reduceCountOfApprovers="false"
+      fi
+      if [ "true" == "$reduceCountOfApprovers" ]; then
+          #The number of approvals is used to hide the merge button to block manual merges.
+          #Reduce that number by one for the real number of required approvals.
+          logWarn "Assuming the number of approvals is used to protect merge request from being merged manually by developers. So decrease $countApprovals by 1."
+          countApprovals=$(($countApprovals - 1))
+      fi
+  
+      echo "Return $countApprovals required approvals"
+      countRequiredApprovals="$countApprovals"
+  }
+
+  # Find whether the owner of a merge request can approve his requests in config file
+  # Arguments:
+  #   location of ciconfig.json
+  # Sets:
+  #   approverCanApproveOwnMergeRequests
+  function canUserApproveOwnMergeRequestsFromConfig() {
+      local configFile
+      configFile=$1
+
+      local can
+      can=$(jq -r '.ci.approvercanapproveownmergerequests' <"$configFile")
+      echo "can:$can"
+      #jq returns "null", not null:
+      #if [ ! "$can" ]; then
+      if [ "null" == "$can" ]; then
+          #Default to "no required approvals"
+          logWarn "Cannot detect whether approvers can approve own merge requests. Continue with false."
+          can="false"
+      fi
+
+      if [ "true" == "$can" ]; then
+          echo "Approvers can approve own merge requests"
+      else
+          echo "Approvers cannot approve own merge requests"
+      fi
+      approverCanApproveOwnMergeRequests="$can"
+  }
+
+  # Find whether the owner of a merge request can approve his requests in GitLab
+  # Arguments:
+  #   Approval config
+  # Sets:
+  #   approverCanApproveOwnMergeRequests
+  function canUserApproveOwnMergeRequestsFromGitLab() {
+      local approvalConfig
+      approvalConfig=$1
+
+      logLevel2Section "Get whether users can approve own merge requests"
+
+      local can
+      can=$(jq -r '.merge_requests_author_approval' <<<"$approvalConfig")
+      echo "can:$can"
+      #jq returns "null", not null:
+      #if [ ! "$can" ]; then
+      if [ "null" == "$can" ]; then
+          #Default to "no required approvals"
+          logWarn "Cannot detect whether approvers can approve own merge requests. Continue with false."
+          can="false"
+      fi
+
+      if [ "true" == "$can" ]; then
+          echo "Approvers can approve own merge requests"
+      else
+          echo "Approvers cannot approve own merge requests"
+      fi
+      approverCanApproveOwnMergeRequests="$can"
+  }
+
+  # Verifies that all merge request reviewer approved
+  # Arguments:
+  #   merge request details
+  #   approval details
+  # Sets:
+  #   allReviewersApproved
+  function verifyReviewerApproval() {
+      local mergeRequest
+      mergeRequest=$1
+      local approvalDetails
+      approvalDetails=$2
+
+      logLevel1Section "Get count of reviewers"
+      local countReviewers
+      countReviewers=$(jq -r '.reviewers | length' <<< "$mergeRequest")
+      echo "countReviewers:$countReviewers"
+
+      local reviewers
+      reviewers=()
+      if (( 0 < "$countReviewers" )); then
+          reviewers=$(jq -r '.reviewers[] | .username' <<< "$mergeRequest")
+          if [ ! "$reviewers" ]; then
+              logError "ERROR Could not determine reviewer names."
+              exit 1
+          fi
+      fi
+
+      local countApprovers
+      countApprovers=0
+      for reviewerName in "${reviewers[@]}"
+      do
+          echo "reviewerName:$reviewerName"
+
+          local approvedByUser
+          approvedByUser=$(jq -r --arg REVIEWERNAME "$reviewerName" '.approved_by[] | select(.user.username==$REVIEWERNAME) | .user.username' <<< "$approvalDetails")
+          #echo "approvedByUser:$approvedByUser"
+          if [ ! "$approvedByUser" ]; then
+              echo "Could not find approval by reviewer $reviewerName"
+          else
+              echo "Found approval by reviewer $reviewerName"
+              countApprovers=$(($countApprovers + 1))
+          fi
+      done
+
+      local allApproved
+      if (( "$countReviewers" == "$countApprovers" )); then
+          allApproved=true
+          echo "All reviewers approved the merge requests"
+      else
+          allApproved=false
+          echo "At least one reviewer did not approve the merge requests"
+      fi
+
+      allReviewersApproved="$allApproved"
+  }
+
+  # Verifies that there is a minimum of merge request approvals
+  # Arguments:
+  #   toBranch
+  #   merge request details
+  #   reviewer names
+  #   count of required approvers
+  #   whether merge request owners can approve own merge requests
+  #   owner of a merge request
+  # Sets:
+  #   allApproversApproved
+  function verifyApprovals() {
+      local toBranch
+      toBranch=$1
+      local mergeRequest
+      mergeRequest=$2
+      local approvalDetails
+      approvalDetails=$3
+      local countRequiredApprovers
+      countRequiredApprovers=$4
+      local canApproveOwnRequests
+      canApproveOwnRequests=$5
+      local ownerName
+      ownerName=$6
+      local gitLabEdition
+      gitLabEdition=$7
+
+      local countApprovers
+      countApprovers=$(jq -r '.approved_by | length' <<< "$approvalDetails")
+      echo "countApprovers:$countApprovers"
+
+      if [ "false" = "$canApproveOwnRequests" ] && [ 0 -lt "$countApprovers" ]; then
+          # Reduce the count of approvers if the merge request owner approved
+          local approvedByOwner
+          approvedByOwner=$(jq -r --arg OWNERNAME "$ownerName" '.approved_by[] | select(.user.username==$OWNERNAME) | .user.username' <<< "$approvalDetails")
+          #echo "approvedByOwner:$approvedByOwner"
+          if [ "$approvedByOwner" ]; then
+              echo "Found approval by owner $ownerName, ignore that."
+              countApprovers=$(($countApprovers - 1))
+          fi
+      fi
+
+      ## Reduce the count of approvers for each approver that is not a valid MR approver
+      ## in the ultimate edition and convert the result in a bash array
+      if [ "Free" != "$gitLabEdition" ]; then
+          local aB
+          aB=$(jq -r '.approved_by[] | .user.username' <<< "$approvalDetails")
+          echo "aB:$aB"
+          local approvedBy
+          approvedBy=(${aB})
+          if [ "$approvedBy" ]; then
+          
+              #Find the approval rule for this project
+              echo "Find the approval rule for the project with Id $projectId"
+              local projectApprovelRules
+              projectApprovelRules=$(curl --silent --show-error --fail --request GET "$CI_API_V4_URL/projects/$projectId/approval_rules?private_token=$CI_CRED_TOKEN")
+              echo "Project approval rules: $projectApprovelRules"
+              if [ ! "$projectApprovelRules" ]; then
+                  logError "ERROR Could not determine project approval rules."
+                  exit 1
+              fi
+          
+              #From project approval rules, find the approval rule for this branch
+              #and convert approver names in the result in a bash array.
+              #First try to use the normal branch name, and if this does not exist,
+              #try one with a wildcard (release/all versus release/*).
+              echo "Find the approval rule for the branch $toBranch"
+              local vBAs
+              local branchToCheck
+              branchToCheck="$toBranch"
+              local branchConfigured
+              branchConfigured=$(jq -r --arg BRANCHNAME "$toBranch" '.[] | select(.protected_branches|any(.name==$BRANCHNAME))' <<< "$projectApprovelRules")
+              if [ ! "$branchConfigured" ]; then
+                  #The normal branch has not been configured.
+                  #Test the branch with wildcard.
+                  echo "No branch protection rule for branch $branchToCheck found. Continue with wildcard branch name"
+                  branchToCheck=${branchToCheck%%/*}
+                  branchToCheck="$branchToCheck/*"
+              fi
+              echo "Check branch protection rules of branch $branchToCheck"
+              vBAs=$(jq -r --arg BRANCHNAME "$branchToCheck" '.[] | select(.protected_branches|any(.name==$BRANCHNAME)) | .eligible_approvers[] | .username' <<< "$projectApprovelRules")
+              echo "vBAs:$vBAs"
+              local validBranchApprovers
+              validBranchApprovers=(${vBAs})
+              echo "Valid branch approvers:$validBranchApprovers"
+          
+              for approvedByName in "${approvedBy[@]}"
+              do
+                  local approverIsValid
+                  approverIsValid=false
+                  for validBranchApprover in "${validBranchApprovers[@]}"
+                  do
+                      #echo "approvedByName: $approvedByName"
+                      #echo "validBranchApprover:  $validBranchApprover"
+                      if [[ "$approvedByName" == "$validBranchApprover" ]]; then
+                          # Approver is a suggested approver, fine
+                          echo "Approver $approvedByName is valid as it appears in the project approval rule for branch $toBranch as name $validBranchApprover."
+                          approverIsValid=true
+                      #else
+                      #    echo "Approver $approvedByName is not valid as it does not appear in the project approval rule for branch $toBranch as name $validBranchApprover."
+                      fi
+                  done
+                  if [[ "$approverIsValid" == false ]]; then
+                      echo "Found that approver $approvedByName is not a valid approver. Reduce the count of approvals."
+                      countApprovers=$(($countApprovers - 1))
+                  fi
+              done
+          fi
+      fi
+  
+      local allApproved
+      if [ "$countRequiredApprovers" -le "$countApprovers" ]; then
+          allApproved=true
+          echo "The minimum number of approvers ($countRequiredApprovers) are available for the merge requests"
+      else
+          allApproved=false
+          echo "Merge request has $countApprovers approvals, but at least $countRequiredApprovers are required"
+      fi
+
+      allApproversApproved="$allApproved"
+  }
+  
+  # Adds a comment to a merge request
+  # Arguments:
+  #   configFile
+  #   Project Id
+  #   PR id
+  #   message
+  # Sets:
+  function notifyPR() {
+      local configFile
+      configFile=$1
+      local projectId
+      projectId=$2
+      local prID
+      prID=$3
+      local message
+      message=$4
+      echo "message:'$message'"
+  
+      local protocol
+      protocol=$(jq -r '.ci.url_protocol' <"$configFile")
+      local bu
+      bu=$(jq -r '.ci.api_url_base' <"$configFile")
+      local baseUrl
+      baseUrl="$protocol://$bu"
+      echo "baseUrl:$baseUrl"
+
+      local completeUrl
+      completeUrl="${baseUrl}/projects/${projectId}/merge_requests/${prID}/notes"
+      echo "completeUrl:$completeUrl"
+
+      curl --header "PRIVATE-TOKEN: $CI_CRED_TOKEN" --request POST "$completeUrl" --data-urlencode "body=${message}"
+  }
+
+  # Determines all merge request details and execute
+  # the merge request action according to the details.
+  # This handles all normal merge request events like
+  # - create a new merge request
+  # - update a merge request by adding a new commit
+  # It is also called indirectly from webhooks for
+  # additional merge request events like approval.
+  # Arguments:
+  # Returns:
+  function executeMRAction() {
+      logTitle "Execute MR action"
+
+      #Required for json parsing when working without Docker container
+      #logLevel1Section "Install JQ"
+      #install_jq
+  
+      #Read merge request details
+      logLevel1Section "Read merge request details"
+      local mergeRequest
+      mergeRequest=$(curl --silent --show-error --fail --request GET "$CI_API_V4_URL/projects/$CI_PROJECT_ID/merge_requests/$CI_MERGE_REQUEST_IID/?private_token=$CI_CRED_TOKEN")
+      echo "Merge request details: $mergeRequest"
+      if [ ! "$mergeRequest" ]; then
+          logError "ERROR Could not determine merge request."
+          exit 1
+      fi
+
+      local srcRepKey
+      #srcRepKey=$(jq -r '??????' <<< "$mergeRequest")
+      srcRepKey=$CI_PROJECT_NAME
+
+      local fromHash
+      fromHash=$(jq -r '.sha' <<< "$mergeRequest")
+
+      local fromBranch
+      fromBranch=$(jq -r '.source_branch' <<< "$mergeRequest")
+
+      local toBranch
+      toBranch=$(jq -r '.target_branch' <<< "$mergeRequest")
+
+      local gitLabMergeStatus
+      gitLabMergeStatus=$(jq -r '.merge_status' <<< "$mergeRequest")
+
+      local gitLabDetailedMergeStatus
+      gitLabDetailedMergeStatus=$(jq -r '.detailed_merge_status' <<< "$mergeRequest")
+
+      local gitLabState
+      gitLabState=$(jq -r '.state' <<< "$mergeRequest")
+
+      local projectId
+      projectId=$(jq -r '.project_id' <<< "$mergeRequest")
+
+      local prID
+      prID=$(jq -r '.iid' <<< "$mergeRequest")
+
+      logLevel1Section "Get merge request owner"
+      local mergeRequestOwner
+      getMergeRequestOwner "$mergeRequest"
+
+      logLevel1Section "Get draft status"
+      local draftMR
+      getMergeRequestDraftStatus "$mergeRequest"
+
+      if [ "opened" == "$gitLabState" ]; then
+          # For a new opened merge request the status is often unchecked (not yet known)
+          # Try to get the real status here
+          logLevel1Section "Get merge status and detailed merge status"
+          getMergeStatus "$CI_API_V4_URL/projects/$CI_PROJECT_ID/merge_requests/$CI_MERGE_REQUEST_IID/?private_token=$CI_CRED_TOKEN" "$gitLabMergeStatus" "$gitLabDetailedMergeStatus" "execute"
+      fi
+
+      echo "gitLabMergeStatus:$gitLabMergeStatus"
+      echo "gitLabDetailedMergeStatus:$gitLabDetailedMergeStatus"
+      echo "gitLabState:$gitLabState"
+      echo "draftMR:$draftMR"
+  
+      local action
+      action='donothing'
+      #if [ "opened" == "$gitLabState" ] && [ "can_be_merged" == "$gitLabMergeStatus" ]; then
+      if [ "opened" == "$gitLabState" ] && [ "can_be_merged" == "$gitLabMergeStatus" ] && [ "false" == "$draftMR" ]; then
+          logLevel1Section "Checkout gitlabtools"
+          checkoutGitLabTools
+
+          logLevel1Section "Get GitLab edition"
+          local gitLabEdition
+          getGitLabEdition "$CI_PROJECT_DIR/temp/gitlabtools/CITools/ciconfig.json"
+          echo "gitLabEdition:$gitLabEdition"
+
+          #Determine approval details.
+          logLevel1Section "Get approval details"
+          local approvalDetails
+          approvalDetails=$(curl --silent --show-error --fail --request GET "$CI_API_V4_URL/projects/$projectId/merge_requests/$prID/approvals?private_token=$CI_CRED_TOKEN")
+          echo "Approval request details: $approvalDetails"
+          if [ ! "$approvalDetails" ]; then
+              logError "ERROR Could not determine approval details."
+              exit 1
+          fi
+
+          #Determine approval config. Only needed for ultimate edition
+          #With the group access token that is not maintainer, this request ends
+          #with "403 Forbidden".
+          if [ "Free" != "$gitLabEdition" ]; then
+            logLevel1Section "Get approval config"
+            local approvalConfig
+            approvalConfig=$(curl --silent --show-error --fail --request GET "$CI_API_V4_URL/projects/$projectId/approvals?private_token=$CI_CRED_TOKEN")
+            echo "Approval config: $approvalConfig"
+            if [ ! "$approvalConfig" ]; then
+                logError "ERROR Could not determine approval config."
+                exit 1
+            fi
+          fi
+
+          #For approval actions, check if there is the expected count of approvals.
+          #The implementation depends on the GitLab edition.
+          local countRequiredApprovals
+          local approverCanApproveOwnMergeRequests
+          logLevel1Section "Get required approvals"
+          if [ "Free" == "$gitLabEdition" ]; then
+              #Free edition (the merge request approvals is not available).
+              getCountRequiredApprovalsFromConfig "$CI_PROJECT_DIR/temp/gitlabtools/CITools/ciconfig.json"
+          else
+              #Enterprise edition
+              getCountRequiredApprovalsFromGitLab "$CI_PROJECT_DIR/temp/gitlabtools/CITools/ciconfig.json" "$approvalDetails"
+          fi
+          logLevel1Section "Get whether users can approve own merge requests"
+          if [ "Free" == "$gitLabEdition" ]; then
+              #Free edition (the merge request approvals is not available).
+              canUserApproveOwnMergeRequestsFromConfig "$CI_PROJECT_DIR/temp/gitlabtools/CITools/ciconfig.json"
+          else
+              #Enterprise edition
+              canUserApproveOwnMergeRequestsFromGitLab "$approvalConfig"
+          fi
+
+          #Verify reviewers
+          local allReviewersApproved
+          verifyReviewerApproval "$mergeRequest" "$approvalDetails"
+  
+          if [ "true" == "$allReviewersApproved" ] ; then
+              #Verify approvals
+              echo "Merge request has been reviewed by all reviewers. Check approvals."
+
+              logLevel1Section "Verify approvals"
+              local allApproversApproved
+              verifyApprovals "$toBranch" "$mergeRequest" "$approvalDetails" "$countRequiredApprovals" "$approverCanApproveOwnMergeRequests" "$mergeRequestOwner" "$gitLabEdition"
+              if [ "true" == "$allApproversApproved" ] ; then
+                  #If all reviewers approved, and the number of approvals exist, deploy
+                  action='deploypr'
+                  echo "Merge request has at least the required number of approvals. Deploy."
+              else
+                  action='analyzepr'
+                  echo "At least one required approval is missed. Analyze."
+              fi
+          else
+              action='analyzepr'
+              echo "At least one configured reviewer did not approve. Analyze."
+          fi
+      else
+          logWarn "The merge request cannot be handled. The merge state is $gitLabState, and the merge status is $gitLabMergeStatus, and the draft status is $draftMR. Do nothing."
+      fi
+      echo "action:$action"
+  
+      if [ "analyzepr" == "$action" ] || [ "deploypr" == "$action" ]; then
+          # The SFDX repository is already checked out
+          #echo "Current SFDX repository branch is:"
+          #git status
+
+          # Set environment for Groovy
+          # Other variables should come from the group or project
+          # and are set later in runPRAction
+          export SRC_REP_KEY
+          SRC_REP_KEY=$srcRepKey
+          export FROM_HASH
+          FROM_HASH=$fromHash
+          export FROM_BRANCH
+          FROM_BRANCH=$fromBranch
+          export TO_BRANCH
+          TO_BRANCH=$toBranch
+          export PR_ID
+          PR_ID=$prID
+          export ACTION
+          ACTION=$action
+  
+          #export SFDXCLIFLAGS
+          #SFDXCLIFLAGS="--verbose"
+
+          ## Set the default version range based on a variable
+          ## so the delta package contains only the last commit,
+          ## which will be created inside the Groovy script later.
+          #This is now done in the HandlePullRequest.groovy script.
+          #export VERSIONRANGE
+          #VERSIONRANGE=$PR_DEFAULT_VERSIONRANGE
+
+          runPRAction
+      else
+          logWarn "Skip event as it is neither analyzepr nor deploypr action"
+      fi
+  }
+
+  # Determines all merge request details and dispatches to the
+  # merge request pipeline if neede.
+  # This is required only for events not directly handled by
+  # merge requests, which is
+  # - Approve
+  # - Reopen
+  # Arguments:
+  # Returns:
+  function dispatchToMRPipeline() {
+      logTitle "Dispatch webhook event"
+  
+      logLevel1Section "Install JQ"
+      install_jq #Required for json parsing
+
+      logLevel1Section "Trigger payload"
+      cat $TRIGGER_PAYLOAD
+
+      logLevel1Section "Get GitLab edition"
+      local gitLabEdition
+      getGitLabEdition "$CI_PROJECT_DIR/CITools/ciconfig.json"
+      echo "gitLabEdition:$gitLabEdition"
+
+      local srcRepKey
+      srcRepKey=$(jq -r '.object_attributes.source.name' <<< "$(cat "$TRIGGER_PAYLOAD")")
+
+      local fromHash
+      fromHash=$(jq -r '.object_attributes.last_commit.id' <<< "$(cat "$TRIGGER_PAYLOAD")")
+
+      local fromBranch
+      fromBranch=$(jq -r '.object_attributes.source_branch' <<< "$(cat "$TRIGGER_PAYLOAD")")
+
+      local toBranch
+      toBranch=$(jq -r '.object_attributes.target_branch' <<< "$(cat "$TRIGGER_PAYLOAD")")
+
+      local gitLabMergeStatus
+      gitLabMergeStatus=$(jq -r '.object_attributes.merge_status' <<< "$(cat "$TRIGGER_PAYLOAD")")
+
+      local gitLabDetailedMergeStatus
+      gitLabDetailedMergeStatus=$(jq -r '.object_attributes.detailed_merge_status' <<< "$(cat "$TRIGGER_PAYLOAD")")
+
+      local gitLabState
+      gitLabState=$(jq -r '.object_attributes.state' <<< "$(cat "$TRIGGER_PAYLOAD")")
+
+      local gitLabAction
+      gitLabAction=$(jq -r '.object_attributes.action' <<< "$(cat "$TRIGGER_PAYLOAD")")
+
+      local projectId
+      projectId=$(jq -r '.project.id' <<< "$(cat "$TRIGGER_PAYLOAD")")
+
+      local prID
+      prID=$(jq -r '.object_attributes.iid' <<< "$(cat "$TRIGGER_PAYLOAD")")
+
+      echo "srcRepKey:$srcRepKey"
+      #echo "fromHash:$fromHash"
+      #echo "fromBranch:$fromBranch"
+      #echo "toBranch:$toBranch"
+      #echo "gitLabMergeStatus:$gitLabMergeStatus"
+      #echo "gitLabDetailedMergeStatus:$gitLabDetailedMergeStatus"
+      #echo "gitLabState:$gitLabState"
+      echo "gitLabAction:$gitLabAction"
+      #echo "projectId:$projectId"
+      #echo "prID:$prID"
+      #echo "mergeRequestUrl:curl --silent --show-error --fail --request GET $CI_API_V4_URL/projects/$projectId/merge_requests/$prID/?private_token=$CI_CRED_TOKEN"
+
+      logLevel1Section "Read merge request details"
+      local mergeRequest
+      mergeRequest=$(curl --silent --show-error --fail --request GET "$CI_API_V4_URL/projects/$projectId/merge_requests/$prID/?private_token=$CI_CRED_TOKEN")
+      echo "Merge request details: $mergeRequest"
+      if [ ! "$mergeRequest" ]; then
+          logError "ERROR Could not determine merge request."
+          exit 1
+      fi
+
+      logLevel1Section "Get merge request owner"
+      local mergeRequestOwner
+      getMergeRequestOwner "$mergeRequest"
+
+      logLevel1Section "Get draft status"
+      local draftMR
+      getMergeRequestDraftStatus "$mergeRequest"
+
+      if [ "opened" == "$gitLabState" ] || [ "ci_still_running" == "$gitLabDetailedMergeStatus" ]; then
+          # For a new opened merge request the status is often unchecked (not yet known)
+          # Try to get the real status here
+          # And when an approval is not required for a MR,
+          # the appoval is done automatically, which immediately triggers the
+          # webhook dispatcher, which calls this function. This might even happen
+          # before the original pull request job has been finished, which will
+          # let this dispatcher fail. It must wait until the pull request job has
+          # been finished.
+          logLevel1Section "Get merge status and detailed merge status"
+          getMergeStatus "$CI_API_V4_URL/projects/$projectId/merge_requests/$prID/?private_token=$CI_CRED_TOKEN" "$gitLabMergeStatus" "$gitLabDetailedMergeStatus" "dispatch"
+      fi
+
+      echo "gitLabMergeStatus:$gitLabMergeStatus"
+      echo "gitLabDetailedMergeStatus:$gitLabDetailedMergeStatus"
+      echo "gitLabState:$gitLabState"
+      echo "draftMR:$draftMR"
+  
+      local action
+      action='donothing'
+
+      if [ "update" == "$gitLabAction" ] ; then
+          previousDraft=$(jq -r '.changes.draft.previous' <<< "$(cat "$TRIGGER_PAYLOAD")")
+          currentDraft=$(jq -r '.changes.draft.current' <<< "$(cat "$TRIGGER_PAYLOAD")")
+  
+          if [ "true" == "$previousDraft" ] && [ "false" == "$currentDraft" ]; then
+              action='analyzepr'
+              echo "Merge request was changed from draft to normal. Trigger analyze."
+          else
+              echo "Ignore merge request update event."
+          fi
+      elif [ "approval" == "$gitLabAction" ] || [ "approved" == "$gitLabAction" ]; then
+          if [ "opened" == "$gitLabState" ] && [ "can_be_merged" == "$gitLabMergeStatus" ] && [ "mergeable" == "$gitLabDetailedMergeStatus" ]; then
+              #Determine approval details.
+              logLevel1Section "Get approval details"
+              local approvalDetails
+              approvalDetails=$(curl --silent --show-error --fail --request GET "$CI_API_V4_URL/projects/$projectId/merge_requests/$prID/approvals?private_token=$CI_CRED_TOKEN")
+              echo "Approval request details: $approvalDetails"
+              if [ ! "$approvalDetails" ]; then
+                  logError "ERROR Could not determine approval details."
+                  exit 1
+              fi
+
+              #Determine approval config. Only needed for ultimate edition
+              ##With the group access token that is not maintainer, this request ends
+              ##with "403 Forbidden".
+              if [ "Free" != "$gitLabEdition" ]; then
+                  logLevel1Section "Get approval config"
+                  local approvalConfig
+                  approvalConfig=$(curl --silent --show-error --fail --request GET "$CI_API_V4_URL/projects/$projectId/approvals?private_token=$CI_CRED_TOKEN")
+                  echo "Approval config: $approvalConfig"
+                  if [ ! "$approvalConfig" ]; then
+                      logError "ERROR Could not determine approval config."
+                      exit 1
+                  fi
+              fi
+
+              #For approval actions, check if there is the expected count of approvals.
+              #The implementation depends on the GitLab edition.
+              local countRequiredApprovals
+              local approverCanApproveOwnMergeRequests
+              logLevel1Section "Get required approvals"
+              if [ "Free" == "$gitLabEdition" ]; then
+                  #Free edition (the merge request approvals is not available).
+                  getCountRequiredApprovalsFromConfig "$CI_PROJECT_DIR/CITools/ciconfig.json"
+              else
+                  getCountRequiredApprovalsFromGitLab "$CI_PROJECT_DIR/CITools/ciconfig.json" "$approvalDetails"
+              fi
+              logLevel1Section "Get whether users can approve own merge requests"
+              if [ "Free" == "$gitLabEdition" ]; then
+                  #Free edition (the merge request approvals is not available).
+                  canUserApproveOwnMergeRequestsFromConfig "$CI_PROJECT_DIR/CITools/ciconfig.json"
+              else
+                  canUserApproveOwnMergeRequestsFromGitLab "$approvalConfig"
+              fi
+
+              local allReviewersApproved
+              verifyReviewerApproval "$mergeRequest" "$approvalDetails"
+              if [ "true" == "$allReviewersApproved" ] ; then
+                  echo "Merge request has been reviewed by all reviewers. Check approvals."
+
+                  logLevel1Section "Verify approvers"
+                  local allApproversApproved
+                  verifyApprovals "$toBranch" "$mergeRequest" "$approvalDetails" "$countRequiredApprovals" "$approverCanApproveOwnMergeRequests" "$mergeRequestOwner" "$gitLabEdition"
+                  if [ "true" == "$allApproversApproved" ] ; then
+                      #If all reviewers approved, and the number of approvals exist, deploy
+                      action='deploypr'
+                      echo "Merge request has at least the required number of approvals. Trigger deploy."
+                  else
+                      local message
+                      message="At least one required approval is missed. Do not trigger the merge request pipeline."
+                      logWarn "$message"
+                      notifyPR "$CI_PROJECT_DIR/CITools/ciconfig.json" $projectId $prID "**$message**"
+                  fi
+              else
+                  local message
+                  message="At least one configured reviewer did not approve. Do not trigger the merge request pipeline."
+                  logWarn "$message"
+                  notifyPR "$CI_PROJECT_DIR/CITools/ciconfig.json" $projectId $prID "**$message**"
+              fi
+          else
+              local message
+              message="The merge request has the status $gitLabMergeStatus and detailed status $gitLabDetailedMergeStatus. Depending on these statuses, additional approvals are required, or approvals should not happen at all in this (detailed) status. Do not dispatch to the merge request pipeline. Please approve resp. revoke your approval and approve again if all jobs have been finished and the merge request can be merged."
+              logWarn "$message"
+              notifyPR "$CI_PROJECT_DIR/CITools/ciconfig.json" $projectId $prID "**$message**"
+          fi
+      elif [ "merge" == "$gitLabAction" ]; then
+          action='finishpr'
+          echo "Merge request has been merged. Trigger finish activities."
+      else
+          logWarn "The action $gitLabAction is nothing that needs to be dispatched. Do not trigger the merge request pipeline."
+      fi
+      echo "action:$action"
+  
+      # Handle deploy actions
+      # These actions are not directly handled by merge requests
+      # so dispatch to that pipeline manually
+      if [ "analyzepr" == "$action" ] || [ "deploypr" == "$action" ]; then
+          logSuccess "Dispatch event as $action to merge request"
+          echo "curl --silent --show-error --fail --request POST \"$CI_API_V4_URL/projects/$projectId/merge_requests/$prID/pipelines?private_token=$CI_CRED_TOKEN\""
+          curl --silent --show-error --fail --request POST "$CI_API_V4_URL/projects/$projectId/merge_requests/$prID/pipelines?private_token=$CI_CRED_TOKEN"
+      elif [ "finishpr" == "$action" ]; then
+          getConfigBranch "$toBranch"
+          echo "configBranch:$configBranch"
+
+          getOrg "$CI_PROJECT_DIR/CITools/ciconfig.json" "$srcRepKey" "$configBranch"
+          echo "org:$org"
+  
+          #The pipeline trigger tokens required here are project/repository-specific.
+          #But the token value is needed in gitlabtools repository.
+          #If the same repository is used for multiple projects (like in the demo environment)
+          #the tokens must be somehow identified using the source repository.
+          finishTokenKey="FINISH_PR_ACTION_TOKEN_$srcRepKey"
+          echo "finishTokenKey=$finishTokenKey"
+          export FINISH_PR_ACTION_TOKEN
+          eval "FINISH_PR_ACTION_TOKEN=${!finishTokenKey}"
+          echo "FINISH_PR_ACTION_TOKEN=$FINISH_PR_ACTION_TOKEN"
+          logSuccess "Dispatch event as $action to merge request finish job"
+          echo "curl --silent --show-error --fail --request POST \"$CI_API_V4_URL/projects/$projectId/trigger/pipeline?token=$FINISH_PR_ACTION_TOKEN&ref=$toBranch&variables[ACTION]=finish_pr_action&variables[BRANCH]=$toBranch&variables[PR_ID]=$prID&variables[SRC_REP_KEY]=$srcRepKey&variables[ORG]=$org\""
+          curl --silent --show-error --fail --request POST "$CI_API_V4_URL/projects/$projectId/trigger/pipeline?token=$FINISH_PR_ACTION_TOKEN&ref=$toBranch&variables\[ACTION\]=finish_pr_action&variables\[BRANCH\]=$toBranch&variables\[PR_ID\]=$prID&variables\[SRC_REP_KEY\]=$srcRepKey&variables\[ORG\]=$org"
+      else
+          logWarn "Skip event as it should not trigger a analyzepr or deploypr action. The action is $gitLabAction, and the merge status is $gitLabMergeStatus, and the detailed merge status is $gitLabDetailedMergeStatus."
+      fi
+  }
+
+  # Execute pull request groovy script
+  function runPRAction() {
+      logTitle "Run PR $ACTION"
+
+      #Is already checked out by caller: checkoutGitLabTools
+
+      logLevel1Section "Install tools"
+      install_tools
+
+      runGroovy HandlePullRequest.groovy
+  }
+
+  # Execute the job groovy script
+  function runJob() {
+      logTitle "Run job $ACTION"
+
+      checkoutGitLabTools
+
+      logLevel1Section "Install tools"
+      install_tools
+
+      runGroovy HandleJob.groovy
+  }
+
+  # Execute the pool groovy script
+  function runPoolAction() {
+      logTitle "Run pool action $ACTION"
+
+      checkoutGitLabTools
+
+      logLevel1Section "Install tools"
+      install_tools
+
+      runGroovy HandleOrgPool.groovy
+  }
+
+  # Execute the alm event groovy script
+  function runALMEvent() {
+      logTitle "Handle ALM event"
+
+      checkoutGitLabTools
+
+      logLevel1Section "Install only a few tools"
+      install_groovy
+
+      logLevel1Section "Set environment"
+
+      local cwd
+      cwd=$PWD
+      echo "cwd=$cwd"
+
+      export ACTION
+      ACTION="$1"
+      echo "ACTION=$ACTION"
+
+      export SRC_REP_KEY
+      SRC_REP_KEY="$CI_PROJECT_NAME"
+      echo "SRC_REP_KEY=$SRC_REP_KEY"
+
+      export BRANCH
+      BRANCH="$CI_COMMIT_BRANCH"
+      echo "BRANCH=$BRANCH"
+
+      export JOB_ID
+      JOB_ID=$CI_JOB_ID
+      echo "JOB_ID=$JOB_ID"
+      export PROJECT_ID
+      PROJECT_ID=$CI_PROJECT_ID
+      echo "PROJECT_ID=$PROJECT_ID"
+
+      logLevel1Section "Run groovy script HandleALMEvent.groovy"
+      echo "groovy -cp $cwd/temp/gitlabtools/CITools/lib/activation-1.1.1.jar:$cwd/temp/gitlabtools/CITools/lib/javax.mail.jar:$cwd/temp/gitlabtools/CITools/src \"$cwd/temp/gitlabtools/CITools/src/com/sf/asfcitools/HandleALMEvent.groovy\" \"${cwd}\" \"${cwd}/temp/gitlabtools/CITools\""
+      groovy -cp $cwd/temp/gitlabtools/CITools/lib/activation-1.1.1.jar:$cwd/temp/gitlabtools/CITools/lib/javax.mail.jar:$cwd/temp/gitlabtools/CITools/src "$cwd/temp/gitlabtools/CITools/src/com/sf/asfcitools/HandleALMEvent.groovy" "${cwd}" "${cwd}/temp/gitlabtools/CITools"
+  }
+
+  # Execute the job groovy script
+  # Arguments:
+  #  The name of the Groovy file to run
+  # Returns:
+  function runGroovy() {
+    logLevel1Section "Set environment"
+
+    local cwd
+    cwd=$PWD
+    echo "cwd=$cwd"
+
+    export JOB_ID
+    JOB_ID=$CI_JOB_ID
+    echo "JOB_ID=$JOB_ID"
+    export PROJECT_ID
+    PROJECT_ID=$CI_PROJECT_ID
+    echo "PROJECT_ID=$PROJECT_ID"
+
+    export GIT_COMMAND
+    GIT_COMMAND=$(which git)
+    echo "GIT_COMMAND=$GIT_COMMAND"
+    export SFDX_COMMAND
+    SFDX_COMMAND=$(which sf)
+    echo "SFDX_COMMAND=$SFDX_COMMAND"
+    #export SONAR_COMMAND
+    #SONAR_COMMAND=$(which sonar)
+    #echo "SONAR_COMMAND=$SONAR_COMMAND"
+    #export MAVEN_COMMAND
+    #MAVEN_COMMAND=$(which mvn)
+    #echo "MAVEN_COMMAND=$MAVEN_COMMAND"
+    #export VLOCITY_COMMAND
+    #VLOCITY_COMMAND=vlocity
+    #echo "VLOCITY_COMMAND=$VLOCITY_COMMAND"
+    #export LWCJEST_COMMAND
+    #LWCJEST_COMMAND=$(which lwc-jest)
+    #echo "LWCJEST_COMMAND=$LWCJEST_COMMAND"
+
+    logLevel1Section "Configure to use new retrieve approach"
+    export ASFDX_RETRIEVE_LEGACY
+    ASFDX_RETRIEVE_LEGACY=false
+
+    logLevel1Section "Configure debug mode."
+    export DEBUG
+    DEBUG=false
+    if [ -n "$SFDXCLIFLAGS" ]; then
+      if [[ "$SFDXCLIFLAGS" == *"--verbose"* ]]; then
+        DEBUG=true
+      fi
+    fi
+    #To get debug information for other SF CLI commands than asfdxtools commands
+    #set the value to something like *: "SET DEBUG=*"
+    echo "DEBUG=$DEBUG"
+
+    logLevel1Section "Run groovy script $1"
+    echo "groovy -cp $cwd/temp/gitlabtools/CITools/lib/activation-1.1.1.jar:$cwd/temp/gitlabtools/CITools/lib/javax.mail.jar:$cwd/temp/gitlabtools/CITools/src \"$cwd/temp/gitlabtools/CITools/src/com/sf/asfcitools/$1\" \"${cwd}\" \"${cwd}/temp/gitlabtools/CITools\""
+    groovy -cp $cwd/temp/gitlabtools/CITools/lib/activation-1.1.1.jar:$cwd/temp/gitlabtools/CITools/lib/javax.mail.jar:$cwd/temp/gitlabtools/CITools/src "$cwd/temp/gitlabtools/CITools/src/com/sf/asfcitools/$1" "${cwd}" "${cwd}/temp/gitlabtools/CITools"
+  
+    logSuccess "Finished"
+  }
+
+before_script:
+  - *helpers

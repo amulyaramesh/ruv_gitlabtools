@@ -1,0 +1,63 @@
+####################################################
+# updatepool (develop)
+####################################################
+updatepool_develop:
+  extends: .updatepool
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $ACTION == "updatepool" && $BRANCH =~ /^(?:master)|(?:main)|(?:develop)$/'
+
+
+####################################################
+# updatepool (release)
+####################################################
+updatepool_release:
+  extends: .updatepool
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $ACTION == "updatepool" && $BRANCH =~ /^(?:release\\/.+)$/'
+
+
+####################################################
+# updatepool (hf)
+####################################################
+updatepool_hotfix:
+  extends: .updatepool
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $ACTION == "updatepool" && $BRANCH =~ /^(?:hotfix\\/.+)$/'
+
+
+####################################################
+# checkoutpoolmember (develop)
+####################################################
+checkoutpoolmember_develop:
+  extends: .checkoutpoolmember
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $ACTION == "checkoutpoolmember" && $BRANCH =~ /^(?:master)|(?:main)|(?:develop)$/'
+  resource_group: $BRANCH
+
+
+####################################################
+# checkoutpoolmember (release)
+####################################################
+checkoutpoolmember_release:
+  extends: .checkoutpoolmember
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $ACTION == "checkoutpoolmember" && $BRANCH =~ /^(?:release\\/.+)$/'
+  resource_group: $BRANCH
+
+
+####################################################
+# checkoutpoolmember (hotfix)
+####################################################
+checkoutpoolmember_hotfix:
+  extends: .checkoutpoolmember
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $ACTION == "checkoutpoolmember" && $BRANCH =~ /^(?:hotfix\\/.+)$/'
+  resource_group: $BRANCH
+
+####################################################
+# warnforexpiringorgs
+####################################################
+warnforexpiringorgs:
+  extends: .warnforexpiringorgs
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $ACTION == "warnforexpiringorgs"'

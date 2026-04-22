@@ -1,0 +1,221 @@
+####################################################
+# analyze (develop)
+####################################################
+analyze_develop:
+  extends: .analyze
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $ACTION == "analyze" && ($BRANCH == "master" || $BRANCH == "main" || $BRANCH == "develop")'
+
+
+####################################################
+# analyze (release)
+####################################################
+analyze_release:
+  extends: .analyze
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $ACTION == "analyze" && $BRANCH =~ /^release\/.*/'
+
+
+####################################################
+# analyze (hf)
+####################################################
+analyze_hotfix:
+  extends: .analyze
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $ACTION == "analyze" && $BRANCH =~ /^hotfix\/.*/'
+
+
+####################################################
+# backup (Int)
+####################################################
+backup_int:
+  extends: .backup
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $ACTION == "backup" && $ORG == "DemoDXInt"'
+  resource_group: $ORG
+
+
+####################################################
+# backup (UAT)
+####################################################
+backup_uat:
+  extends: .backup
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $ACTION == "backup" && $ORG == "DemoDXUAT"'
+  resource_group: $ORG
+
+
+####################################################
+# backup (Prod)
+####################################################
+backup_prod:
+  extends: .backup
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $ACTION == "backup" && $ORG == "DemoDXProd"'
+  resource_group: $ORG
+
+
+####################################################
+# backup (HF)
+####################################################
+backup_hf:
+  extends: .backup
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $ACTION == "backup" && $ORG == "DemoDXHF"'
+  resource_group: $ORG
+
+
+####################################################
+# compareorgwithbranch (MasInt)
+####################################################
+compareorgwithbranch_masint:
+  extends: .compareorgwithbranch
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $ACTION == "compareorgwithbranch" && $ORG == "DemoDXInt"'
+
+
+####################################################
+# compareorgwithbranch (UAT)
+####################################################
+compareorgwithbranch_uat:
+  extends: .compareorgwithbranch
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $ACTION == "compareorgwithbranch" && $ORG == "DemoDXUAT"'
+
+
+####################################################
+# compareorgwithbranch (Prod)
+####################################################
+compareorgwithbranch_prod:
+  extends: .compareorgwithbranch
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $ACTION == "compareorgwithbranch" && $ORG == "DemoDXProd"'
+
+
+####################################################
+# compareorgwithbranch (HF)
+####################################################
+compareorgwithbranch_hf:
+  extends: .compareorgwithbranch
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $ACTION == "compareorgwithbranch" && $ORG == "DemoDXHF"'
+
+
+####################################################
+# delete_branches ()
+####################################################
+delete_branches:
+  extends: .delete_branches
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"&& $ACTION == "delete_branches"'
+  resource_group: DemoDX
+
+
+####################################################
+# finish_pr_action (DevInt)
+####################################################
+finish_pr_action_bp_to_devint:
+  extends: .finish_pr_action
+  rules:
+    - if: '($CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "trigger") && $ACTION == "finish_pr_action" && $ORG == "DemoDXDevInt"'
+  resource_group: $ORG
+
+
+####################################################
+# finish_pr_action (MasInt)
+####################################################
+finish_pr_action_develop:
+  extends: .finish_pr_action
+  rules:
+    - if: '($CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "trigger") && $ACTION == "finish_pr_action" && $ORG == "DemoDXInt"'
+  resource_group: $ORG
+
+
+####################################################
+# finish_pr_action (UAT)
+####################################################
+finish_pr_action_release:
+  extends: .finish_pr_action
+  rules:
+    - if: '($CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "trigger") && $ACTION == "finish_pr_action" && $ORG == "DemoDXUAT"'
+  resource_group: $ORG
+
+
+####################################################
+# finish_pr_action (Hotfix)
+####################################################
+finish_pr_action_hotfix:
+  extends: .finish_pr_action
+  rules:
+    - if: '($CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "trigger") && $ACTION == "finish_pr_action" && $ORG == "DemoDXHF"'
+  resource_group: $ORG
+
+
+####################################################
+# install (UAT)
+####################################################
+install_uat:
+  extends: .install
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $ACTION == "install" && $ORG == "DemoDXUAT"'
+  resource_group: $ORG
+
+
+####################################################
+# install (Prod)
+####################################################
+install_prod:
+  extends: .install
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $ACTION == "install" && $ORG == "DemoDXProd"'
+  resource_group: $ORG
+
+
+####################################################
+# install (HF)
+####################################################
+install_hf:
+  extends: .install
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $ACTION == "install" && $ORG == "DemoDXHF"'
+  resource_group: $ORG
+
+
+####################################################
+# test (MasInt)
+####################################################
+test_masint:
+  extends: .test
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $ACTION == "test" && $ORG == "DemoDXInt"'
+  resource_group: $ORG
+
+
+####################################################
+# test (UAT)
+####################################################
+test_uat:
+  extends: .test
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $ACTION == "test" && $ORG == "DemoDXUAT"'
+  resource_group: $ORG
+
+
+####################################################
+# test (Prod)
+####################################################
+test_prod:
+  extends: .test
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $ACTION == "test" && $ORG == "DemoDXProd"'
+  resource_group: $ORG
+
+
+####################################################
+# test (HF)
+####################################################
+test_hf:
+  extends: .test
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $ACTION == "test" && $ORG == "DemoDXHF"'
+  resource_group: $ORG

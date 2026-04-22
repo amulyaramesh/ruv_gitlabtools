@@ -1,0 +1,515 @@
+{
+    "git": {
+        "url_protocol": "https",
+        "url_base": "gitlab.com",
+        "cred_id__": "DEMO_BITBUCKET_SECRET",
+        "cred_name": "uwe.voellger",
+        "cred_mail": "uwe.voellger@accenture.com"
+    },
+    "ci": {
+        "url_protocol": "https",
+        "api_url_base": "gitlab.com/api/v4",
+        "ui_url_base": "gitlab.com",
+        "countrequiredapprovals_": 1,
+        "approvercanapproveownmergerequests": true,
+        "reduceapprovercountbecauseofmergebutton_": false,
+        "edition_": "Free"
+    },
+    "repkeys" : {
+        "backuprep": "asfdevopsdemodxgitlab/demodxbackup",
+        "demodx" : {
+            "branches" : {
+                "bp-to-DemoDXDevInt": {
+                    "git": {
+                        "allowspullrequestfrombranches": [
+                        ],
+                        "allowspullrequestfrombrancheswithprefix": ["feature/"]
+                    },
+                    "sfdc": {
+                        "org": "DemoDXDevInt"
+                    },
+                    "skipapproval": {
+                        "filtertype_": "no-one-exists",
+                        "componentfolders_": [
+                            "classes",
+                            "triggers"
+                        ],
+                        "filtertype": "only-those-exist",
+                        "componentfolders": [
+                            "layouts"
+                        ]
+                    }
+                },
+                "master": {
+                    "git": {
+                        "allowspullrequestfrombranches": [
+                        ],
+                        "allowspullrequestfrombrancheswithprefix": ["feature/"]
+                    },
+                    "sfdc": {
+                        "fromorg": "DemoDXDevInt",
+                        "org": "DemoDXInt"
+                    },
+                    "sonarqube": {
+                        "projectkey": "demodxint"
+                    },
+                    "compliance": {
+                        "codeanalyzer-failingseverity": "Moderate",
+                        "codeanalyzer-maxviolations": 1,
+                        "apextests-provider": "15. Run Tests in DemoDXInt org",
+                        "apextests-artifactpath": "temp/apextestresults.json",
+                        "apextests-maxfailingtests": 1,
+                        "compareorgbranch-provider": "13. Compare Org DemoDXInt with branch master",
+                        "compareorgbranch-artifactpath": "temp/compareorgbranch.json",
+                        "compareorgbranch-maxdifferences": {
+                            "ApexClass": {
+                                "added": 0,
+                                "removed": 0,
+                                "changed": 0
+                            },
+                            "Trigger": {
+                                "added": 0,
+                                "removed": 0,
+                                "changed": 0
+                            }
+                        },
+                        "approvers_": "uwe.voellger"
+                    },
+                    "requiredissues_": {
+                        "approval-required": "(?:CR)(\\d+)",
+                        "approval-not-required": "((?:CR)|(?:SR))(\\d+)"
+                    },
+                    "skipapproval": {
+                        "filtertype_": "no-one-exists",
+                        "componentfolders_": [
+                            "classes",
+                            "triggers"
+                        ],
+                        "filtertype": "only-those-exist",
+                        "componentfolders": [
+                            "layouts"
+                        ]
+                    },
+                    "servicenow_": {
+                        "checkapprovalstatusofissues": "((?:CR)|(?:SR))(\\d+)"
+                    }
+                },
+                "release": {
+                    "git": {
+                        "allowspullrequestfrombranches": [
+                        ],
+                        "allowspullrequestfrombrancheswithprefix": "feature/"
+                    },
+                    "sfdc": {
+                        "org": "DemoDXUAT",
+                        "prodorg": "DemoDXProd"
+                    },
+                    "skipapproval": {
+                        "filtertype_": "no-one-exists",
+                        "componentfolders_": [
+                            "classes",
+                            "triggers"
+                        ],
+                        "filtertype": "only-those-exist",
+                        "componentfolders": [
+                            "layouts"
+                        ]
+                    },
+                    "backwardpullrequestbranches": ["master"]
+                },
+                "hotfix": {
+                    "git": {
+                        "allowspullrequestfrombranches": [
+                        ],
+                        "allowspullrequestfrombrancheswithprefix": "feature/"
+                    },
+                    "sfdc": {
+                        "fromorg": "DemoDXDevHF",
+                        "org": "DemoDXHF",
+                        "prodorg": "DemoDXProd"
+                    },
+                    "sonarqube": {
+                        "projectkey": "demodxhotfix"
+                    },
+                    "skipapproval": {
+                        "filtertype_": "no-one-exists",
+                        "componentfolders_": [
+                            "classes",
+                            "triggers"
+                        ],
+                        "filtertype": "only-those-exist",
+                        "componentfolders": [
+                            "layouts"
+                        ]
+                    },
+                    "backwardpullrequestbranches": ["release/all"]
+                }
+            },
+            "srcrep": "asfdevopsdemodxgitlab/demodx"
+        },
+        "release": {
+            "releaserep": "asfdevopsdemodxgitlab/demodxrelease",
+            "srcurlpatterns": "asfdevopsdemodxgitlab/%PROJECTNAME_LOWER%"
+        }
+    },
+    "orgs": {
+        "DevHub__": {
+            "connectedappconsumerkeycredid": "DEMODXDEVHUB_CONNECTEDAPPCONSUMERKEY",
+            "connectedappjwtkeyfilecredid": "DEMODXDEVHUB_CONNECTEDAPPJWTKEYFILE",
+            "instanceurl": "https://login.salesforce.com",
+            "username": "uwe.voellger.emptyorg@accenture.com"
+        },
+        "DemoDXDevInt": {
+            "apiversion": "53.0",
+            "connectedappconsumerkeycredid": "DEMODXDEV_CONNECTEDAPPCONSUMERKEY",
+            "connectedappjwtkeyfilecredid": "DEMODXDEV_CONNECTEDAPPJWTKEYFILE",
+            "connectedappconsumersecretcredid": "DEMODXDEV_CONNECTEDAPPCONSUMERSECRET",
+            "audienceurl": "https://test.salesforce.com",
+            "instanceurl": "https://test.salesforce.com",
+            "orgSpecificMetadataPassphrasecredid": "DEMODXDEV_ORGSPECMETADATAPASPHRASE",
+            "passwordsectokencredid": "DEMODXDEV_PASSWORDSECTOKEN",
+            "username": "uwe.voellger.emptyorg@accenture.com.dxdev",
+            "orgtype": "sandbox",
+            "sandboxtype": "developer",
+            "usagetype": "development",
+            "mail": {
+                "sentfrom": "uwe.voellger@accenture.com",
+                "senttos": "uwe.voellger@accenture.com",
+                "sentccs": "",
+                "sentbccs": ""
+            },
+            "slack": {
+                "accesstokencredid": "SLACKACCESSTOKEN",
+                "channel": "C033QPD6WHF"
+            },
+            "teams": {
+                "channel": "29cbaf23-98b4-47f0-aa7a-5631e16adc03@e0793d39-0939-496d-b129-198edd916feb/IncomingWebhook/2c71c46b702348cba86d68bae3af6673/06d0ae74-312c-4476-ab3d-51beda5d9c66/0001mfH7SXAd5frgKnTK0NimvvIolgOyin9GPn9Liv2ysQg1"
+            },
+            "exportaudittrail": false,
+            "exportaudittrailmaxfetch": 150000,
+            "exportloginhistory": false,
+            "exportloginhistorymaxfetch": 150000,
+            "wait_retrieve": 420,
+            "wait_deploy": 20,
+            "wait_install": 420,
+            "wait_test": 2160,
+            "createcodecoverage": false,
+            "createdetailedcoverage": false
+        },
+        "DemoDXInt": {
+            "apiversion": "53.0",
+            "connectedappconsumerkeycredid": "DEMODXINT_CONNECTEDAPPCONSUMERKEY",
+            "connectedappjwtkeyfilecredid": "DEMODXINT_CONNECTEDAPPJWTKEYFILE",
+            "connectedappconsumersecretcredid": "DEMODXINT_CONNECTEDAPPCONSUMERSECRET",
+            "audienceurl": "https://test.salesforce.com",
+            "instanceurl": "https://test.salesforce.com",
+            "orgSpecificMetadataPassphrasecredid": "DEMODXINT_ORGSPECMETADATAPASPHRASE",
+            "passwordsectokencredid": "DEMODXINT_PASSWORDSECTOKEN",
+            "username": "uwe.voellger.emptyorg@accenture.com.dxint",
+            "orgtype": "sandbox",
+            "sandboxtype": "fullcopy",
+            "usagetype": "other",
+            "mail": {
+                "sentfrom": "uwe.voellger@accenture.com",
+                "senttos": "uwe.voellger@accenture.com",
+                "sentccs": "",
+                "sentbccs": ""
+            },
+            "slack": {
+                "accesstokencredid": "SLACKACCESSTOKEN",
+                "channel": "C033QPD6WHF"
+            },
+            "teams": {
+                "channel": "29cbaf23-98b4-47f0-aa7a-5631e16adc03@e0793d39-0939-496d-b129-198edd916feb/IncomingWebhook/2c71c46b702348cba86d68bae3af6673/06d0ae74-312c-4476-ab3d-51beda5d9c66/0001mfH7SXAd5frgKnTK0NimvvIolgOyin9GPn9Liv2ysQg1"
+            },
+            "exportaudittrail": true,
+            "exportaudittrailmaxfetch": 150000,
+            "exportloginhistory": true,
+            "exportloginhistorymaxfetch": 150000,
+            "wait_retrieve": 420,
+            "wait_deploy": 20,
+            "wait_install": 420,
+            "wait_test": 2160,
+            "createcodecoverage": true,
+            "createdetailedcoverage": true
+        },
+        "DemoDXUAT": {
+            "apiversion": "53.0",
+            "connectedappconsumerkeycredid": "DEMODXUAT_CONNECTEDAPPCONSUMERKEY",
+            "connectedappjwtkeyfilecredid": "DEMODXUAT_CONNECTEDAPPJWTKEYFILE",
+            "connectedappconsumersecretcredid": "DEMODXUAT_CONNECTEDAPPCONSUMERSECRET",
+            "audienceurl": "https://test.salesforce.com",
+            "instanceurl": "https://test.salesforce.com",
+            "orgSpecificMetadataPassphrasecredid": "DEMODXUAT_ORGSPECMETADATAPASPHRASE",
+            "passwordsectokencredid": "DEMODXUAT_PASSWORDSECTOKEN",
+            "username": "uwe.voellger.emptyorg@accenture.com.dxuat",
+            "orgtype": "sandbox",
+            "sandboxtype": "fullcopy",
+            "usagetype": "other",
+            "mail": {
+                "sentfrom": "uwe.voellger@accenture.com",
+                "senttos": "uwe.voellger@accenture.com",
+                "sentccs": "",
+                "sentbccs": ""
+            },
+            "slack": {
+                "accesstokencredid": "SLACKACCESSTOKEN",
+                "channel": "C033QPD6WHF"
+            },
+            "teams": {
+                "channel": "29cbaf23-98b4-47f0-aa7a-5631e16adc03@e0793d39-0939-496d-b129-198edd916feb/IncomingWebhook/2c71c46b702348cba86d68bae3af6673/06d0ae74-312c-4476-ab3d-51beda5d9c66/0001mfH7SXAd5frgKnTK0NimvvIolgOyin9GPn9Liv2ysQg1"
+            },
+            "exportaudittrail": true,
+            "exportaudittrailmaxfetch": 150000,
+            "exportloginhistory": true,
+            "exportloginhistorymaxfetch": 150000,
+            "wait_retrieve": 420,
+            "wait_deploy": 20,
+            "wait_install": 2160,
+            "wait_test": 2160,
+            "createcodecoverage": true,
+            "createdetailedcoverage": true
+        },
+        "DemoDXProd": {
+            "apiversion": "53.0",
+            "connectedappconsumerkeycredid": "DEMODXPROD_CONNECTEDAPPCONSUMERKEY",
+            "connectedappjwtkeyfilecredid": "DEMODXPROD_CONNECTEDAPPJWTKEYFILE",
+            "connectedappconsumersecretcredid": "DEMODXPROD_CONNECTEDAPPCONSUMERSECRET",
+            "audienceurl": "https://test.salesforce.com",
+            "instanceurl": "https://test.salesforce.com",
+            "orgSpecificMetadataPassphrasecredid": "DEMODXPROD_ORGSPECMETADATAPASPHRASE",
+            "passwordsectokencredid": "DEMODXPROD_PASSWORDSECTOKEN",
+            "username": "uwe.voellger.emptyorg@accenture.com.dxprod",
+            "orgtype": "production",
+            "sandboxtype": "production",
+            "usagetype": "production",
+            "mail": {
+                "sentfrom": "uwe.voellger@accenture.com",
+                "senttos": "uwe.voellger@accenture.com",
+                "sentccs": "",
+                "sentbccs": ""
+            },
+            "slack": {
+                "accesstokencredid": "SLACKACCESSTOKEN",
+                "channel": "C033QPD6WHF"
+            },
+            "teams": {
+                "channel": "29cbaf23-98b4-47f0-aa7a-5631e16adc03@e0793d39-0939-496d-b129-198edd916feb/IncomingWebhook/2c71c46b702348cba86d68bae3af6673/06d0ae74-312c-4476-ab3d-51beda5d9c66/0001mfH7SXAd5frgKnTK0NimvvIolgOyin9GPn9Liv2ysQg1"
+            },
+            "exportaudittrail": true,
+            "exportaudittrailmaxfetch": 150000,
+            "exportloginhistory": true,
+            "exportloginhistorymaxfetch": 150000,
+            "wait_retrieve": 420,
+            "wait_deploy": 20,
+            "wait_install": 2160,
+            "wait_test": 2160,
+            "createcodecoverage": true,
+            "createdetailedcoverage": true
+        },
+        "DemoDXDevHF": {
+            "apiversion": "53.0",
+            "connectedappconsumerkeycredid": "DEMODXDEVHF_CONNECTEDAPPCONSUMERKEY",
+            "connectedappjwtkeyfilecredid": "DEMODXDEVHF_CONNECTEDAPPJWTKEYFILE",
+            "connectedappconsumersecretcredid": "DEMODXDEVHF_CONNECTEDAPPCONSUMERSECRET",
+            "audienceurl": "https://test.salesforce.com",
+            "instanceurl": "https://test.salesforce.com",
+            "orgSpecificMetadataPassphrasecredid": "DEMODXDEVHF_ORGSPECMETADATAPASPHRASE",
+            "passwordsectokencredid": "DEMODXDEVHF_PASSWORDSECTOKEN",
+            "username": "uwe.voellger.emptyorg@accenture.com.dxdevhf",
+            "orgtype": "sandbox",
+            "sandboxtype": "developer",
+            "usagetype": "development",
+            "mail": {
+                "sentfrom": "uwe.voellger@accenture.com",
+                "senttos": "uwe.voellger@accenture.com",
+                "sentccs": "",
+                "sentbccs": ""
+            },
+            "slack": {
+                "accesstokencredid": "SLACKACCESSTOKEN",
+                "channel": "C033QPD6WHF"
+            },
+            "teams": {
+                "channel": "29cbaf23-98b4-47f0-aa7a-5631e16adc03@e0793d39-0939-496d-b129-198edd916feb/IncomingWebhook/2c71c46b702348cba86d68bae3af6673/06d0ae74-312c-4476-ab3d-51beda5d9c66/0001mfH7SXAd5frgKnTK0NimvvIolgOyin9GPn9Liv2ysQg1"
+            },
+            "exportaudittrail": false,
+            "exportaudittrailmaxfetch": 150000,
+            "exportloginhistory": false,
+            "exportloginhistorymaxfetch": 150000,
+            "wait_retrieve": 420,
+            "wait_deploy": 20,
+            "wait_install": 420,
+            "wait_test": 2160,
+            "createcodecoverage": false,
+            "createdetailedcoverage": false
+        },
+        "DemoDXHF": {
+            "apiversion": "53.0",
+            "connectedappconsumerkeycredid": "DEMODXHF_CONNECTEDAPPCONSUMERKEY",
+            "connectedappjwtkeyfilecredid": "DEMODXHF_CONNECTEDAPPJWTKEYFILE",
+            "connectedappconsumersecretcredid": "DEMODXHF_CONNECTEDAPPCONSUMERSECRET",
+            "audienceurl": "https://test.salesforce.com",
+            "instanceurl": "https://test.salesforce.com",
+            "orgSpecificMetadataPassphrasecredid": "DEMODXHF_ORGSPECMETADATAPASPHRASE",
+            "passwordsectokencredid": "DEMODXHF_PASSWORDSECTOKEN",
+            "username": "uwe.voellger.emptyorg@accenture.com.dxhf",
+            "orgtype": "sandbox",
+            "sandboxtype": "fullcopy",
+            "usagetype": "other",
+            "mail": {
+                "sentfrom": "uwe.voellger@accenture.com",
+                "senttos": "uwe.voellger@accenture.com",
+                "sentccs": "",
+                "sentbccs": ""
+            },
+            "slack": {
+                "accesstokencredid": "SLACKACCESSTOKEN",
+                "channel": "C033QPD6WHF"
+            },
+            "teams": {
+                "channel": "29cbaf23-98b4-47f0-aa7a-5631e16adc03@e0793d39-0939-496d-b129-198edd916feb/IncomingWebhook/2c71c46b702348cba86d68bae3af6673/06d0ae74-312c-4476-ab3d-51beda5d9c66/0001mfH7SXAd5frgKnTK0NimvvIolgOyin9GPn9Liv2ysQg1"
+            },
+            "exportaudittrail": true,
+            "exportaudittrailmaxfetch": 150000,
+            "exportloginhistory": true,
+            "exportloginhistorymaxfetch": 150000,
+            "wait_retrieve": 420,
+            "wait_deploy": 20,
+            "wait_install": 420,
+            "wait_test": 2160,
+            "createcodecoverage": true,
+            "createdetailedcoverage": true
+        }
+    },
+    "installationkeyscredid": "SFDC_INSTALLATIONKEYS",
+    "alm": {
+        "artifactrep": "asfdevopsdemodxgitlab/demodxartifacts",
+        "jobevents": {
+            "analyzepr": {
+                "DemoDXInt": {
+                    "on-success_": true,
+                    "on-success-copyartifacts": "code-analyzer*.*, lightninglint_report.txt, lwctestresults.txt, lwctestresults.zip, validate-vl.txt, gitdiff.txt",
+                    "on-failed_": false,
+                    "on-failed-copyartifacts_": "code-analyzer*.*, lightninglint_report.txt, lwctestresults.txt, lwctestresults.zip, validate-vl.txt, gitdiff.txt"
+                }
+            },
+            "deploypr": {
+                "DemoDXInt": {
+                    "on-success_": true,
+                    "on-success-copyartifacts": "code-analyzer*.*, lightninglint_report.txt, lwctestresults.txt, lwctestresults.zip, validate-vl.txt, gitdiff.txt",
+                    "on-failed_": false,
+                    "on-failed-copyartifacts_": "code-analyzer*.*, lightninglint_report.txt, lwctestresults.txt, lwctestresults.zip, validate-vl.txt, gitdiff.txt"
+                }
+            },
+            "test": {
+                "DemoDXInt": {
+                    "on-success_": true,
+                    "on-success-copyartifacts": "apextestresults.*, apextestresults*.*, coverage.*, coverage-*.*",
+                    "on-failed_": false
+                }
+            },
+            "install": {
+                "DemoDXUAT": {
+                    "on-success_": true,
+                    "on-success-copyartifacts": "apextestresults.*, apextestresults*.*, coverage.*, coverage-*.*, delta-package-gitdiff*.*, delta-package-content*.*",
+                    "on-failed_": false
+                }
+            }
+        }
+    },
+    "apex": {
+        "continueafterfailingtests": false,
+        "singleclass_coverageminimum": 75
+    },
+    "chatter_": {
+        "chatterorgname": "DevHub__",
+        "defaultparentId": "0F92p000000MEaGCAW"
+    },
+    "codeanalyzer": {
+        "classpath__": "pmd-jars/json-20201115.jar",
+        "classpath_": "pmd-jars/pmd-accadvsecurity.jar,pmd-jars/pmd-advstyle.jar",
+        "rulesets_": "rulesets/apex/quickstart.xml",
+        "rulesets__": "rulesets/apex/common-apex.xml,rulesets/visualforce/common-visualforce.xml,rulesets/xml/common-xml.xml",
+        "ruleselectors_full": "pmd:Recommended",
+        "ruleselectors_full_": "pmd:CommonPMDruleset-apex,pmd:CommonPMDruleset-visualforce,pmd:CommonPMDruleset-xml",
+        "ruleselectors_full__": "cdp:Recommended,eslint:Recommended,flowtest:Recommended,regex:Recommended,retire-js:Recommended,sfge:Recommended,pmd:CommonPMDruleset-apex,pmd:CommonPMDruleset-visualforce,pmd:CommonPMDruleset-xml",
+        "ruleselectors_pr": "pmd:Recommended",
+        "ruleselectors_pr_": "pmd:CommonPMDruleset-xml",
+        "ruleselectors_pr__": "cdp:Recommended,eslint:Recommended,flowtest:Recommended,regex:Recommended,retire-js:Recommended,sfge:Recommended,pmd:CommonPMDruleset-apex,pmd:CommonPMDruleset-visualforce,pmd:CommonPMDruleset-xml",
+        "severity-threshold_full": "Critical",
+        "severity-threshold_pr_": "High",
+        "handlenewviolations": false,
+        "severity-threshold-new_full_": "Critical",
+        "severity-threshold-new_pr_": "High",
+        "baseprojectid": "...",
+        "basejobid": "...",
+        "baseartifactpath": "temp/code-analyzer.json",
+        "basecommit": "...",
+        "failingseverity": "High"
+    },
+    "compareorgbranch": {
+        "continueafterfailingdiff": true
+    },
+    "lightning-lint": {
+        "failforviolations": true
+    },
+    "lightning-webccomponenttests": {
+        "failforviolations": true
+    },
+    "mail__": {
+        "smtphost": "smtp.gmail.com",
+        "smtpport": "587",
+        "smtauth": "false",
+        "smtstarttls": "false",
+        "debug": "false",
+        "sender": "uwe.voellger.accenture@gmail.com",
+        "passwordid": "MAILPASSWORD",
+        "defaultsentfrom": "uwe.voellger@accenture.com",
+        "defaultsenttos": "uwe.voellger@accenture.com",
+        "defaultsentccs": "",
+        "defaultsentbccs": ""
+    },
+    "pmd": {
+        "repository": "asfdevopsdemodxgitlab/pmdrules",
+        "branch": "release/7.7.0"
+    },
+    "selenium": {
+        "drivertype": "CHROME",
+        "driverversion": "90.0.4430.24",
+        "platform": "LINUX",
+        "driverversion__": "98.0.4758.102",
+        "platform__": "WINDOWS",
+        "remotenodeurl": "",
+        "suitexmlfiles": "src/test/resources/saleforce-daily.xml"
+    },
+    "servicenow__": {
+        "baseurl": "https://???.service-now.com/now",
+        "username": "SERVICENOW_USERNAME",
+        "password": "SERVICENOW_PASSWORD",
+        "clientid": "SERVICENOW_CLIENTID",
+        "clientsecret": "SERVICENOW_CLIENTSECRET",
+        "issuepattern": "((?:CR)|(?:SR))(\\d+)",
+        "tablemappings": {
+            "CR": "chgreq",
+            "SR": "servreq"
+        },
+        "approvedstatuses": {
+            "chgreq": ["2", "3"],
+            "servreq": ["1"]
+        }
+    },
+    "slack": {
+        "baseurl": "https://slack.com/api",
+        "defaultaccesstokencredid": "SLACKACCESSTOKEN",
+        "defaultchannel": "C033QPD6WHF"
+    },
+    "sonarqube__": {
+        "host_url": "https://...",
+        "cred_id": "SONARQUBE"
+    },
+    "teams": {
+        "baseurl": "https://accenture.webhook.office.com/webhookb2",
+        "defaultchannel": "29cbaf23-98b4-47f0-aa7a-5631e16adc03@e0793d39-0939-496d-b129-198edd916feb/IncomingWebhook/2c71c46b702348cba86d68bae3af6673/06d0ae74-312c-4476-ab3d-51beda5d9c66/0001mfH7SXAd5frgKnTK0NimvvIolgOyin9GPn9Liv2ysQg1"
+    }
+}

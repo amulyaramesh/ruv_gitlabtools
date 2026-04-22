@@ -1,0 +1,36 @@
+####################################################
+# The docker image the jobs initialize with.
+####################################################
+image: "node:latest"
+#image: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
+
+
+####################################################
+# Include the normal pipeline.
+# This helps to make pipeline changes available for all branches.
+####################################################
+include:
+  - project: 'asfdevopsdemodxgitlab/gitlabtools'
+    file: 'Helpers.yml'
+    ref: release/4.2
+  - project: 'asfdevopsdemodxgitlab/gitlabtools'
+    file: 'Templates.yml'
+    ref: release/4.2
+
+####################################################
+# Feature branch created
+# Handle all push events
+# - for branches where there is no merge request, and
+# - if it is the first push for that branch, and
+# - if the branch is a feature branch
+####################################################
+push_branch:
+  extends: .push_branch
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_OPEN_MERGE_REQUESTS == null && $CI_COMMIT_BEFORE_SHA == "0000000000000000000000000000000000000000" && $CI_COMMIT_BRANCH =~ /feature\/.*/'
+
+####################################################
+# The sequential stages of this pipeline.
+####################################################
+stages:
+ - alm_event

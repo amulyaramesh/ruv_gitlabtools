@@ -1,0 +1,238 @@
+####################################################
+# Merge request action
+#
+# Detect the merge request details, analyze them
+# and execute the according action
+####################################################
+.pr_action:
+  stage: pr_action
+  artifacts:
+    when: always
+    paths:
+      - temp/code-analyzer*.*
+      - temp/lwctestresults.txt
+      - temp/lwctestresults.zip
+      - temp/validate-vl.txt
+      - temp/validate-*.txt
+      - temp/deploy-*.txt
+      - temp/apextests-*.txt
+      - temp/DeltaDeploymentPackage.zip
+      - temp/VlocityDeltaDeploymentPackage.zip
+      - temp/deployed-vl.txt
+      - temp/regressiontestresults.zip
+      - temp/gitdiff.txt
+      - temp/delta-package-gitdiff*.*
+      - temp/delta-package-content*.*
+      - temp/junit/junit.xml
+      - temp/coverage.*
+      - temp/coverage-*.*
+      - temp/coverage/**/*.*
+      - temp/apextestresults.*
+      - temp/apextestresults-*.*
+      - temp/steps/**/*.*
+    reports:
+      codequality: temp/code-analyzer.codeclimate.json
+      junit: temp/junit/junit.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: temp/coverage-cobertura*.xml
+  coverage: '/^.*orgWideCoverage.*?([0-9]{1,3})%.*$/'
+  script:
+  - executeMRAction
+
+####################################################
+# analyze
+#
+# Analyzes a repository content
+####################################################
+.analyze:
+  stage: any_job
+  artifacts:
+    when: always
+    paths:
+      - temp/code-analyzer*.*
+      - temp/lwctestresults.txt
+      - temp/lwctestresults.zip
+      - temp/validate-vl.txt
+      - temp/gitdiff.txt
+    reports:
+      codequality: temp/code-analyzer.codeclimate.json
+  script:
+    - runJob
+
+
+####################################################
+# backup
+#
+# Backs up an org
+####################################################
+.backup:
+  stage: any_job
+  script:
+    - runJob
+
+
+####################################################
+# compareorgwithbranch
+#
+# Compares an org with a branch
+####################################################
+.compareorgwithbranch:
+  stage: any_job
+  artifacts:
+    when: always
+    paths:
+      - temp/compareorgbranch.*
+      - temp/compareorgbranch/package*.xml
+      - temp/retrieved-vl.txt
+      - temp/compareorgbranch-vl.txt
+  script:
+    - runJob
+
+
+####################################################
+# createanalyzebasereport
+#
+# Creates a PMD base report to find new violations
+# compared with the content of this PMD results report
+####################################################
+.createanalyzebasereport:
+  stage: any_job
+  artifacts:
+    when: always
+    paths:
+      - temp/code-analyzer*.*
+      - temp/gitdiff.txt
+  script:
+    - runJob
+
+
+####################################################
+# delete_branches
+#
+# Delete branches
+####################################################
+.delete_branches:
+  stage: any_job
+  artifacts:
+    when: always
+    paths:
+      - temp/branches2delete.*
+  script:
+    - runJob
+
+
+####################################################
+# finish_pr_action
+#
+# Finishes pull requests by running final activities
+####################################################
+.finish_pr_action:
+  stage: any_job
+  script:
+    - runJob
+
+
+####################################################
+# install
+#
+# Installs a release
+####################################################
+.install:
+  stage: any_job
+  artifacts:
+    when: always
+    paths:
+      - temp/releaserep/temp/InstallPackage.zip
+      - temp/releaserep/temp/install-vl.txt
+      - temp/releaserep/temp/InstallPackageVl.zip
+      - temp/releaserep/temp/delta-package-gitdiff*.*
+      - temp/releaserep/temp/delta-package-content*.*
+      - temp/releaserep/temp/junit/junit.xml
+      - temp/releaserep/temp/coverage.*
+      - temp/releaserep/temp/coverage-*.*
+      - temp/releaserep/temp/coverage/**/*.*
+      - temp/releaserep/temp/apextestresults.*
+      - temp/releaserep/temp/apextestresults-*.*
+      - temp/releaserep/temp/steps/**/*.*
+    reports:
+      junit: temp/releaserep/junit/junit.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: temp/releaserep/coverage-cobertura.xml
+  coverage: '/^.*orgWideCoverage.*?([0-9]{1,3})%.*$/'
+  script:
+    - runJob
+
+
+####################################################
+# test (Int)
+#
+# Runs all tests
+####################################################
+.test:
+  stage: any_job
+  artifacts:
+    when: always
+    paths:
+      - temp/apextests.txt
+      - temp/regressiontestresults.zip
+      - temp/test-result*.*
+      - temp/coverage.*
+      - temp/coverage-*.*
+      - temp/coverage/**/*.*
+      - temp/apextestresults.*
+      - temp/apextestresults-*.*
+      - temp/apextestdebuglogs/*.*
+    reports:
+      junit: temp/test-result.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: temp/coverage-cobertura*.xml
+  coverage: '/^.*orgWideCoverage.*?([0-9]{1,3})%.*$/'
+  script:
+    - runJob
+
+
+####################################################
+# updatepool
+#
+# Updates a scratch org pool
+####################################################
+.updatepool:
+  stage: any_poolaction
+  script:
+    - runPoolAction
+
+
+####################################################
+# checkoutpoolmember
+#
+# Checks out a scratch org from a pool
+####################################################
+.checkoutpoolmember:
+  stage: any_poolaction
+  script:
+    - runPoolAction
+
+
+####################################################
+# warnforexpiringorgs
+#
+# Warns for scratch orgs that expire soon
+####################################################
+.warnforexpiringorgs:
+  stage: any_poolaction
+  script:
+    - runPoolAction
+
+
+####################################################
+# push_branch
+#
+# Handles the event of a first push for a branch where there is no merge request
+####################################################
+.push_branch:
+  stage: alm_event
+  script:
+    - runALMEvent 'pushbranch'

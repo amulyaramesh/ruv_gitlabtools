@@ -1,0 +1,50 @@
+####################################################
+# This pipeline is required to handle web hooks.
+# Webhooks are used for merge request events not
+# directly supported by merge request pipelines,
+# e.g. approve a merge request.
+####################################################
+
+
+####################################################
+# The docker image the jobs initialize with.
+####################################################
+image: "node:latest"
+#image: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
+
+
+####################################################
+# Include the normal pipeline.
+# This helps to make pipeline changes available for all branches.
+####################################################
+include:
+  - project: 'asfdevopsdemodxgitlab/gitlabtools'
+    file: 'Helpers.yml'
+    ref: release/4.2
+
+####################################################
+# When to execute this pipeline at all
+#
+# This pipelines should be triggered only via webhooks.
+####################################################
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "trigger"'
+
+
+####################################################
+# The sequential stages of this pipeline.
+####################################################
+stages:
+ - dispatch_webhook
+
+
+####################################################
+# dispatch_webhook
+####################################################
+dispatch_webhook:
+  stage: dispatch_webhook
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "trigger"'
+  script:
+    - dispatchToMRPipeline

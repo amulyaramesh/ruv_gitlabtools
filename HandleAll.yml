@@ -1,0 +1,64 @@
+####################################################
+# This pipeline handles events arround merge requests.
+# Merge request events are triggered normally by
+# GitLab merge requests, but also via webhooks
+# implemented in the GitLab tools repository to
+# support additional merge request events,
+# e.g. approve a merge request.
+# The "Pipeline for merge requests" and
+# "Pipeline for merged results" features must be
+# switched on. Approvals must be enabled.
+#
+# The pipeline also handles scheduled jobs.
+####################################################
+
+
+####################################################
+# The docker image the jobs initialize with.
+####################################################
+#image: "node:latest"
+image: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
+
+
+####################################################
+# Include the normal pipeline.
+# This helps to make pipeline changes available for all branches.
+####################################################
+include:
+  - project: 'asfdevopsdemodxgitlab/gitlabtools'
+    file: 'Helpers.yml'
+    ref: release/4.2
+  - project: 'asfdevopsdemodxgitlab/gitlabtools'
+    file: 'Templates.yml'
+    ref: release/4.2
+  - project: 'asfdevopsdemodxgitlab/gitlabtools'
+    file: 'HandlePullRequest.yml'
+    ref: release/4.2
+  - project: 'asfdevopsdemodxgitlab/gitlabtools'
+    file: 'HandleJob.yml'
+    ref: release/4.2
+  - project: 'asfdevopsdemodxgitlab/gitlabtools'
+    file: 'HandleOrgPool.yml'
+    ref: release/4.2
+
+
+####################################################
+# When to start the pipeline at all
+#
+# This pipeline should be triggered when a merge request
+# is opened, gets a new push, or is approved.
+# It is also triggered by API from webhooks.
+####################################################
+workflow:
+  rules:
+    - if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TITLE !~ /^draft\:.*$/i && $CI_MERGE_REQUEST_TITLE !~ /^wip\:.*$/i) || $CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "trigger"'
+
+
+####################################################
+# The sequential stages of this pipeline.
+####################################################
+stages:
+ - pr_action
+ - any_job
+ - any_poolaction
+ - alm_event

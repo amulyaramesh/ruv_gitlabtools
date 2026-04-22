@@ -1,0 +1,38 @@
+####################################################
+# Merge request action (merge request event, back promotion to development org)
+####################################################
+pr_action_bp_to_devint:
+  extends: .pr_action
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME =~ /^(?:bp-to-DemoDXDevInt\\/.+)$/'
+  resource_group: DEVINT
+
+
+####################################################
+# Merge request action (merge request event, develop)
+####################################################
+pr_action_develop:
+  extends: .pr_action
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME =~ /^(?:master)|(?:main)|(?:develop)$/'
+  resource_group: INT
+  
+
+####################################################
+# Merge request action (merge request event, release)
+####################################################
+pr_action_release:
+  extends: .pr_action
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME =~ /^(?:release\\/.+)$/'
+  resource_group: UAT
+
+
+####################################################
+# Merge request action (merge request event, hotfix)
+####################################################
+pr_action_hotfix:
+  extends: .pr_action
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME =~ /^(?:hotfix\\/.+)$/'
+  resource_group: HF
